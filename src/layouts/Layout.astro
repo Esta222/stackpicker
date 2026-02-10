@@ -1,0 +1,145 @@
+---
+import '../styles/global.css';
+import { getLangFromUrl, useTranslations, getAlternateLanguage, getLocalizedPath } from '../utils/i18n';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+}
+
+const { title, description, canonicalPath } = Astro.props;
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const altLang = getAlternateLanguage(lang);
+
+const pageTitle = title || t('site.title');
+const pageDescription = description || t('site.description');
+const currentPath = canonicalPath || Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={pageDescription} />
+    <title>{pageTitle}</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Canonical & Alternates -->
+    <link rel="canonical" href={`${Astro.site}${currentPath}`} />
+    <link rel="alternate" hreflang={lang} href={`${Astro.site}${currentPath}`} />
+    <link rel="alternate" hreflang={altLang} href={`${Astro.site}${getLocalizedPath(currentPath.replace(`/${lang}`, ''), altLang)}`} />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'es_ES'} />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDescription} />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body class="bg-surface-50 text-surface-900 font-sans antialiased">
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-surface-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+          <!-- Logo -->
+          <a href={`/${lang}`} class="flex items-center gap-2">
+            <div class="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center">
+              <span class="text-white font-bold text-sm">SC</span>
+            </div>
+            <span class="font-bold text-xl text-surface-900">SaaS<span class="text-primary-600">Compare</span></span>
+          </a>
+
+          <!-- Nav Links -->
+          <div class="hidden md:flex items-center gap-8">
+            <a href={`/${lang}`} class="text-surface-600 hover:text-surface-900 text-sm font-medium transition-colors">{t('nav.home')}</a>
+            <a href={`/${lang}/vs`} class="text-surface-600 hover:text-surface-900 text-sm font-medium transition-colors">{t('nav.compare')}</a>
+            <a href={`/${lang}/alternatives`} class="text-surface-600 hover:text-surface-900 text-sm font-medium transition-colors">{t('nav.alternatives')}</a>
+            <a href={`/${lang}/best`} class="text-surface-600 hover:text-surface-900 text-sm font-medium transition-colors">{t('nav.best')}</a>
+          </div>
+
+          <!-- Right side -->
+          <div class="flex items-center gap-4">
+            <!-- Language Switcher -->
+            <a
+              href={getLocalizedPath(currentPath.replace(`/${lang}`, ''), altLang)}
+              class="text-sm text-surface-500 hover:text-surface-900 font-medium transition-colors"
+            >
+              {altLang === 'en' ? 'EN' : 'ES'}
+            </a>
+
+            <!-- Newsletter CTA -->
+            <a
+              href={`/${lang}#newsletter`}
+              class="hidden sm:inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
+            >
+              {t('newsletter.cta')}
+            </a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+      <slot />
+    </main>
+
+    <!-- Newsletter Section -->
+    <section id="newsletter" class="bg-surface-900 py-16">
+      <div class="max-w-2xl mx-auto px-4 text-center">
+        <h2 class="text-2xl font-bold text-white mb-2">{t('newsletter.title')}</h2>
+        <p class="text-surface-300 mb-6">{t('newsletter.subtitle')}</p>
+        <form class="flex gap-2 max-w-md mx-auto">
+          <input
+            type="email"
+            placeholder={t('newsletter.placeholder')}
+            class="flex-1 px-4 py-3 rounded-lg bg-surface-800 text-white border border-surface-700 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none transition-colors"
+          />
+          <button
+            type="submit"
+            class="px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-lg transition-colors whitespace-nowrap"
+          >
+            {t('newsletter.cta')}
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-surface-950 py-12">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+          <div class="flex items-center gap-2">
+            <div class="w-6 h-6 bg-primary-600 rounded flex items-center justify-center">
+              <span class="text-white font-bold text-xs">SC</span>
+            </div>
+            <span class="font-bold text-white">SaaS<span class="text-primary-400">Compare</span></span>
+          </div>
+          <div class="flex gap-6 text-sm text-surface-400">
+            <a href={`/${lang}/about`} class="hover:text-white transition-colors">{t('footer.about')}</a>
+            <a href={`/${lang}/contact`} class="hover:text-white transition-colors">{t('footer.contact')}</a>
+            <a href={`/${lang}/privacy`} class="hover:text-white transition-colors">{t('footer.privacy')}</a>
+          </div>
+        </div>
+        <p class="text-surface-500 text-xs text-center mt-8 max-w-2xl mx-auto">
+          {t('footer.disclaimer')}
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
