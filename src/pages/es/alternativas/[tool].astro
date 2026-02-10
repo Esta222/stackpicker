@@ -38,82 +38,111 @@ const jsonLd = {
 <Layout title={title} description={description}>
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
-  <!-- Hero -->
-  <section class="bg-gradient-to-br from-surface-900 via-surface-800 to-primary-900 py-16 lg:py-20">
-    <div class="max-w-4xl mx-auto px-4 text-center">
-      <h1 class="text-3xl md:text-5xl font-extrabold text-white mb-4">
-        Mejores Alternativas a {tool.name} <span class="text-primary-400">en 2026</span>
-      </h1>
-      <p class="text-lg text-surface-300 max-w-2xl mx-auto mb-6">
-        Buscando un reemplazo para {tool.name}? Aqui estan las {alternatives.length} mejores alternativas comparadas.
-      </p>
-      <div class="inline-flex items-center gap-4 bg-white/10 rounded-xl px-6 py-3">
-        <span class="text-white/80 text-sm">{tool.name}:</span>
+  <!-- Header -->
+  <section class="bg-white border-b border-surface-200 pt-6 pb-10">
+    <div class="max-w-5xl mx-auto px-4">
+      <!-- Breadcrumb -->
+      <nav class="flex items-center gap-1.5 text-xs text-surface-400 mb-6">
+        <a href="/es" class="hover:text-surface-600 transition-colors">Inicio</a>
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        <a href="/es/alternativas" class="hover:text-surface-600 transition-colors">Alternativas</a>
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        <span class="text-surface-600">{tool.name}</span>
+      </nav>
+
+      <div class="flex items-center gap-2 mb-2">
+        <span class="text-xs font-medium text-primary-600 bg-primary-50 px-2.5 py-1 rounded-full">Actualizado Feb 2026</span>
+      </div>
+
+      <div class="flex items-start gap-4">
+        <img src={tool.logo} alt={tool.name} class="w-12 h-12 rounded-xl object-contain bg-surface-50 p-1.5 shrink-0 mt-1" />
+        <div>
+          <h1 class="text-2xl md:text-3xl font-extrabold text-surface-900 mb-2">
+            Mejores Alternativas a {tool.name} en 2026
+          </h1>
+          <p class="text-surface-500">
+            Buscando un reemplazo para {tool.name}? Aqui estan las {alternatives.length} mejores alternativas ordenadas por rating.
+          </p>
+        </div>
+      </div>
+
+      <!-- Current tool summary -->
+      <div class="flex flex-wrap items-center gap-3 mt-5 p-4 bg-surface-50 rounded-xl">
+        <span class="text-xs font-medium text-surface-500">{tool.name}:</span>
         <RatingStars rating={tool.rating} size="sm" />
-        <span class="text-white/60 text-sm">|</span>
-        <span class="text-white/80 text-sm">
-          {tool.pricing.hasFree ? 'Plan gratuito' : `Desde $${tool.pricing.startingPrice}/mes`}
-        </span>
+        <span class="text-xs text-surface-300">|</span>
+        {tool.pricing.hasFree
+          ? <span class="text-xs font-medium text-accent-600 bg-accent-50 px-2 py-0.5 rounded-full">Plan gratuito</span>
+          : <span class="text-xs text-surface-500">Desde ${tool.pricing.startingPrice}/mes</span>
+        }
+        <span class="text-xs text-surface-300">|</span>
+        <span class="text-xs text-surface-500">{tool.bestFor.es}</span>
       </div>
     </div>
   </section>
 
   <!-- Razones para cambiar -->
-  <section class="py-10 bg-white border-b border-surface-200">
-    <div class="max-w-4xl mx-auto px-4">
-      <h2 class="text-xl font-bold mb-4">Razones Comunes para Cambiar de {tool.name}</h2>
+  <section class="py-8 border-b border-surface-200">
+    <div class="max-w-5xl mx-auto px-4">
+      <h2 class="text-sm font-bold text-surface-600 mb-3 uppercase tracking-wider">Razones comunes para cambiar de {tool.name}</h2>
       <div class="flex flex-wrap gap-2">
         {tool.cons.es.map((con) => (
-          <span class="bg-red-50 text-red-700 text-sm px-3 py-1.5 rounded-full">{con}</span>
+          <span class="bg-red-50 text-red-600 text-xs font-medium px-3 py-1.5 rounded-full">{con}</span>
         ))}
       </div>
     </div>
   </section>
 
   <!-- Lista de Alternativas -->
-  <section class="py-12">
+  <section class="py-10">
     <div class="max-w-5xl mx-auto px-4">
-      <h2 class="text-2xl font-bold mb-8">Top {alternatives.length} Alternativas a {tool.name}</h2>
-      <div class="space-y-6">
+      <h2 class="text-xl font-bold text-surface-900 mb-6">Top {alternatives.length} Alternativas</h2>
+      <div class="space-y-4">
         {alternatives.map((alt, index) => {
           const comparison = comparisons.find(
             (c) => (c.slugA === tool.slug && c.slugB === alt.slug) || (c.slugA === alt.slug && c.slugB === tool.slug)
           );
           return (
-            <div class="bg-white rounded-2xl border border-surface-200 overflow-hidden hover:shadow-lg transition-shadow">
-              <div class="p-6">
-                <div class="flex items-start justify-between mb-4">
-                  <div class="flex items-center gap-4">
-                    <div class="w-14 h-14 bg-surface-100 rounded-xl flex items-center justify-center shrink-0">
-                      <span class="font-bold text-xl text-surface-600">{alt.name.charAt(0)}</span>
-                    </div>
+            <div class="bg-white rounded-xl border border-surface-200 overflow-hidden hover:shadow-md transition-shadow">
+              {index === 0 && (
+                <div class="bg-primary-600 text-white text-xs font-semibold px-5 py-1.5 flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                  Alternativa Mejor Valorada
+                </div>
+              )}
+              <div class="p-5">
+                <div class="flex items-start justify-between gap-4 mb-4">
+                  <div class="flex items-center gap-3">
+                    <img src={alt.logo} alt={alt.name} class="w-10 h-10 rounded-lg object-contain bg-surface-50 p-1 shrink-0" />
                     <div>
-                      <div class="flex items-center gap-3">
-                        <h3 class="font-bold text-xl">{alt.name}</h3>
-                        <span class="bg-surface-100 text-surface-500 text-xs font-medium px-2 py-0.5 rounded-full">#{index + 1}</span>
+                      <div class="flex items-center gap-2">
+                        <h3 class="font-bold text-lg text-surface-800">{alt.name}</h3>
+                        <span class="text-[10px] font-bold text-surface-400 bg-surface-100 px-1.5 py-0.5 rounded">#{index + 1}</span>
                       </div>
-                      <p class="text-sm text-surface-500">{alt.tagline}</p>
+                      <p class="text-xs text-surface-400">{alt.tagline}</p>
                     </div>
                   </div>
                   <div class="text-right shrink-0">
                     <RatingStars rating={alt.rating} size="sm" />
-                    <div class="text-sm text-surface-500 mt-1">
-                      {alt.pricing.hasFree ? (
-                        <span class="text-accent-600 font-medium">Plan gratuito</span>
-                      ) : (
-                        <span>Desde <span class="font-semibold">${alt.pricing.startingPrice}</span>/mes</span>
-                      )}
+                    <div class="mt-1">
+                      {alt.pricing.hasFree
+                        ? <span class="text-xs font-medium text-accent-600 bg-accent-50 px-2 py-0.5 rounded-full">Plan gratuito</span>
+                        : <span class="text-xs text-surface-500">Desde ${alt.pricing.startingPrice}/mes</span>
+                      }
                     </div>
                   </div>
                 </div>
 
-                <p class="text-surface-600 text-sm mb-4">{alt.description.es}</p>
-
-                <div class="mb-4">
-                  <ProsCons tool={alt} lang="es" />
+                <!-- Best For badge -->
+                <div class="mb-3">
+                  <span class="text-xs font-medium text-primary-700 bg-primary-50 px-2.5 py-1 rounded-full">Mejor para: {alt.bestFor.es}</span>
                 </div>
 
-                <div class="flex items-center gap-4 pt-4 border-t border-surface-100">
+                <p class="text-surface-600 text-sm mb-4">{alt.description.es}</p>
+
+                <ProsCons tool={alt} lang="es" />
+
+                <div class="flex flex-wrap items-center gap-3 mt-4 pt-4 border-t border-surface-100">
                   <CTAButton tool={alt} lang="es" size="sm" />
                   {comparison && (
                     <a
@@ -123,6 +152,9 @@ const jsonLd = {
                       {tool.name} vs {alt.name} &rarr;
                     </a>
                   )}
+                  <a href={`/es/alternativas/${alt.slug}`} class="text-sm text-surface-400 hover:text-surface-600 font-medium ml-auto">
+                    Alternativas a {alt.name}
+                  </a>
                 </div>
               </div>
             </div>
@@ -132,36 +164,47 @@ const jsonLd = {
     </div>
   </section>
 
-  <!-- Tabla Rapida -->
-  <section class="py-12 bg-white">
+  <!-- Tabla de Comparacion Rapida -->
+  <section class="py-10 bg-white border-y border-surface-200">
     <div class="max-w-5xl mx-auto px-4">
-      <h2 class="text-2xl font-bold mb-6">Tabla de Comparacion Rapida</h2>
+      <h2 class="text-xl font-bold text-surface-900 mb-4">Tabla de Comparacion Rapida</h2>
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
           <thead>
-            <tr class="border-b-2 border-surface-200">
-              <th class="text-left py-3 px-4 font-semibold text-surface-600">Herramienta</th>
-              <th class="text-center py-3 px-4 font-semibold text-surface-600">Rating</th>
-              <th class="text-center py-3 px-4 font-semibold text-surface-600">Plan Gratis</th>
-              <th class="text-center py-3 px-4 font-semibold text-surface-600">Precio</th>
-              <th class="text-center py-3 px-4 font-semibold text-surface-600">Mejor Para</th>
+            <tr class="border-b-2 border-surface-200 text-left">
+              <th class="py-3 pr-4 font-semibold text-surface-500 text-xs uppercase tracking-wider">Herramienta</th>
+              <th class="py-3 px-4 font-semibold text-surface-500 text-xs uppercase tracking-wider text-center">Rating</th>
+              <th class="py-3 px-4 font-semibold text-surface-500 text-xs uppercase tracking-wider text-center">Plan Gratis</th>
+              <th class="py-3 px-4 font-semibold text-surface-500 text-xs uppercase tracking-wider text-center">Precio</th>
+              <th class="py-3 px-4 font-semibold text-surface-500 text-xs uppercase tracking-wider">Mejor Para</th>
             </tr>
           </thead>
-          <tbody>
-            <tr class="border-b border-surface-100 bg-red-50/50">
-              <td class="py-3 px-4 font-semibold">{tool.name} <span class="text-xs text-surface-400">(actual)</span></td>
+          <tbody class="divide-y divide-surface-100">
+            <tr class="bg-red-50/30">
+              <td class="py-3 pr-4">
+                <div class="flex items-center gap-2">
+                  <img src={tool.logo} alt={tool.name} class="w-5 h-5 rounded object-contain" />
+                  <span class="font-semibold text-surface-600">{tool.name}</span>
+                  <span class="text-[10px] text-surface-400">(actual)</span>
+                </div>
+              </td>
               <td class="text-center py-3 px-4"><span class="text-yellow-500">&#9733;</span> {tool.rating}</td>
-              <td class="text-center py-3 px-4">{tool.pricing.hasFree ? <span class="text-accent-600">Si</span> : 'No'}</td>
+              <td class="text-center py-3 px-4">{tool.pricing.hasFree ? <span class="text-accent-600 font-bold">&#10003;</span> : <span class="text-surface-300">&mdash;</span>}</td>
               <td class="text-center py-3 px-4">{tool.pricing.hasFree ? 'Gratis' : `$${tool.pricing.startingPrice}`}</td>
-              <td class="py-3 px-4 text-xs">{tool.bestFor.es}</td>
+              <td class="py-3 px-4 text-xs text-surface-500">{tool.bestFor.es}</td>
             </tr>
             {alternatives.map((alt) => (
-              <tr class="border-b border-surface-100 hover:bg-surface-50">
-                <td class="py-3 px-4 font-semibold">{alt.name}</td>
+              <tr class="hover:bg-surface-50/50 transition-colors">
+                <td class="py-3 pr-4">
+                  <div class="flex items-center gap-2">
+                    <img src={alt.logo} alt={alt.name} class="w-5 h-5 rounded object-contain" />
+                    <span class="font-semibold text-surface-800">{alt.name}</span>
+                  </div>
+                </td>
                 <td class="text-center py-3 px-4"><span class="text-yellow-500">&#9733;</span> {alt.rating}</td>
-                <td class="text-center py-3 px-4">{alt.pricing.hasFree ? <span class="text-accent-600">Si</span> : 'No'}</td>
+                <td class="text-center py-3 px-4">{alt.pricing.hasFree ? <span class="text-accent-600 font-bold">&#10003;</span> : <span class="text-surface-300">&mdash;</span>}</td>
                 <td class="text-center py-3 px-4">{alt.pricing.hasFree ? 'Gratis' : `$${alt.pricing.startingPrice}`}</td>
-                <td class="py-3 px-4 text-xs">{alt.bestFor.es}</td>
+                <td class="py-3 px-4 text-xs text-surface-500">{alt.bestFor.es}</td>
               </tr>
             ))}
           </tbody>
@@ -169,4 +212,11 @@ const jsonLd = {
       </div>
     </div>
   </section>
+
+  <!-- Disclosure -->
+  <div class="max-w-5xl mx-auto px-4 py-8">
+    <p class="text-xs text-surface-400 text-center">
+      Algunos enlaces en esta pagina son enlaces de afiliados. Podemos ganar una comision sin costo adicional para usted. Esto no afecta nuestra independencia editorial.
+    </p>
+  </div>
 </Layout>

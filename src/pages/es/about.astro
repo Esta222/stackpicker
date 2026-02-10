@@ -1,0 +1,127 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+const title = 'Acerca de StackPicker | Comparaciones Independientes de Herramientas PM';
+const description = 'Conoce StackPicker — un sitio de comparacion independiente para herramientas de gestion de proyectos. Nuestra metodologia, valores y compromiso con recomendaciones honestas.';
+---
+
+<Layout title={title} description={description}>
+  <!-- Breadcrumbs -->
+  <div class="border-b border-surface-100 bg-white">
+    <div class="max-w-3xl mx-auto px-4 py-3">
+      <nav class="flex items-center gap-2 text-sm text-surface-400">
+        <a href="/es" class="hover:text-primary-600 transition-colors">Inicio</a>
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        <span class="text-surface-700 font-medium">Acerca de</span>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <section class="bg-white border-b border-surface-200 py-14 lg:py-16">
+    <div class="max-w-3xl mx-auto px-4 text-center">
+      <h1 class="text-3xl md:text-4xl lg:text-5xl font-extrabold text-surface-900 leading-tight mb-5">
+        Acerca de StackPicker
+      </h1>
+      <p class="text-lg text-surface-500 max-w-2xl mx-auto">
+        Comparaciones independientes y basadas en datos para ayudar a tu equipo a elegir la herramienta de gestion de proyectos ideal.
+      </p>
+    </div>
+  </section>
+
+  <!-- Content -->
+  <div class="max-w-3xl mx-auto px-4">
+
+    <!-- Quienes Somos -->
+    <section class="py-8 border-b border-surface-100">
+      <h2 class="text-xl font-bold text-surface-900 mb-3">Quienes Somos</h2>
+      <p class="text-surface-600 leading-relaxed">
+        StackPicker es un sitio de comparacion independiente dedicado a ayudar a los equipos a encontrar la herramienta de gestion de proyectos adecuada. No somos propiedad de ni estamos afiliados a ningun proveedor de herramientas PM. Nuestra mision es simple: proporcionar comparaciones claras, honestas y basadas en datos para que puedas tomar una decision informada sin tener que navegar entre ruido de marketing.
+      </p>
+    </section>
+
+    <!-- Como Comparamos -->
+    <section class="py-8 border-b border-surface-100">
+      <h2 class="text-xl font-bold text-surface-900 mb-3">Como Comparamos</h2>
+      <p class="text-surface-600 leading-relaxed mb-4">
+        Cada herramienta en StackPicker se evalua a traves de un proceso riguroso y consistente:
+      </p>
+      <ul class="space-y-3 text-surface-600">
+        <li class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-primary-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          <span><strong class="text-surface-800">15 categorias de funciones</strong> — desde gestion de tareas y tableros Kanban hasta automatizacion, acceso API y gestion de sprints.</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-primary-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          <span><strong class="text-surface-800">Pruebas practicas</strong> — realmente usamos cada herramienta, no solo leemos sus paginas de funciones.</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-primary-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          <span><strong class="text-surface-800">Actualizaciones semanales</strong> — cambios de precios, nuevas funciones y ajustes de calificaciones se actualizan regularmente.</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-primary-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          <span><strong class="text-surface-800">Bilingue (EN + ES)</strong> — todo el contenido esta disponible en ingles y espanol para servir a una audiencia mas amplia.</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Nuestra Metodologia -->
+    <section class="py-8 border-b border-surface-100">
+      <h2 class="text-xl font-bold text-surface-900 mb-3">Nuestra Metodologia</h2>
+      <p class="text-surface-600 leading-relaxed mb-4">
+        Nuestras calificaciones son transparentes y se basan en cuatro pilares clave:
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="bg-surface-50 rounded-xl p-4 border border-surface-100">
+          <h3 class="font-semibold text-surface-800 mb-1">Funciones Completas</h3>
+          <p class="text-sm text-surface-500">Cuantas de las 15 funciones principales de PM soporta la herramienta y que tan profunda es la implementacion?</p>
+        </div>
+        <div class="bg-surface-50 rounded-xl p-4 border border-surface-100">
+          <h3 class="font-semibold text-surface-800 mb-1">Valor del Precio</h3>
+          <p class="text-sm text-surface-500">Que obtienes realmente por el precio? Consideramos planes gratuitos, costos por usuario y funciones restringidas.</p>
+        </div>
+        <div class="bg-surface-50 rounded-xl p-4 border border-surface-100">
+          <h3 class="font-semibold text-surface-800 mb-1">Facilidad de Uso</h3>
+          <p class="text-sm text-surface-500">Que tan rapido puede un nuevo equipo comenzar? Evaluamos la incorporacion, calidad de la interfaz y curva de aprendizaje.</p>
+        </div>
+        <div class="bg-surface-50 rounded-xl p-4 border border-surface-100">
+          <h3 class="font-semibold text-surface-800 mb-1">Integraciones</h3>
+          <p class="text-sm text-surface-500">Que tan bien se conecta la herramienta con tu stack existente? Rastreamos calidad de API e integraciones nativas.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Independencia -->
+    <section class="py-8 border-b border-surface-100">
+      <h2 class="text-xl font-bold text-surface-900 mb-3">Nuestra Independencia</h2>
+      <p class="text-surface-600 leading-relaxed">
+        Incluimos herramientas en StackPicker basandonos en su calidad y relevancia, no en si ofrecen un programa de afiliados. Por ejemplo, Linear — una de las herramientas mejor calificadas en nuestro sitio — no tiene programa de afiliados. La incluimos porque merece estar ahi. Las recomendaciones honestas importan mas que las comisiones, y nunca excluiremos ni bajaremos el ranking de una herramienta solo porque no nos paga.
+      </p>
+    </section>
+
+    <!-- Divulgacion de Afiliados -->
+    <section class="py-8 border-b border-surface-100">
+      <h2 class="text-xl font-bold text-surface-900 mb-3">Divulgacion de Afiliados</h2>
+      <p class="text-surface-600 leading-relaxed">
+        Algunos enlaces en StackPicker son enlaces de afiliados, lo que significa que podemos ganar una pequena comision si te registras en una herramienta a traves de nuestro sitio. Esto no tiene costo adicional para ti. Es importante destacar que las relaciones de afiliados nunca influyen en nuestros rankings, calificaciones o recomendaciones editoriales. Las herramientas sin programa de afiliados reciben la misma evaluacion honesta que las que si lo tienen.
+      </p>
+    </section>
+
+    <!-- CTA de Contacto -->
+    <section class="py-12 text-center">
+      <h2 class="text-xl font-bold text-surface-900 mb-3">Tienes Preguntas?</h2>
+      <p class="text-surface-600 mb-6">
+        Nos encantaria saber de ti — ya sea comentarios, una consulta de asociacion o simplemente una pregunta sobre nuestra metodologia.
+      </p>
+      <a
+        href="/es/contact"
+        class="inline-flex items-center gap-2 bg-surface-900 hover:bg-surface-800 text-white font-semibold px-7 py-3.5 rounded-xl transition-colors"
+      >
+        Contactanos
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+      </a>
+    </section>
+
+  </div>
+</Layout>

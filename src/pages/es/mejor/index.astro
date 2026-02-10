@@ -4,46 +4,88 @@ import { useCases } from '../../../data/comparisons';
 import { getToolBySlug } from '../../../data/tools';
 
 const title = 'Mejores Herramientas PM por Caso de Uso | StackPicker';
-const description = 'Encuentra la mejor herramienta PM para tus necesidades especificas. Recomendaciones curadas para startups, equipos remotos, desarrolladores, freelancers y mas.';
+const description = 'Encuentra la mejor herramienta PM para tus necesidades específicas. Recomendaciones curadas para startups, equipos remotos, desarrolladores, freelancers y más.';
 ---
 
 <Layout title={title} description={description}>
-  <section class="bg-gradient-to-br from-surface-900 via-surface-800 to-primary-900 py-16 lg:py-20">
+  <!-- Breadcrumbs -->
+  <div class="bg-white border-b border-surface-200">
+    <div class="max-w-6xl mx-auto px-4 py-3">
+      <nav class="flex items-center gap-2 text-sm text-surface-500">
+        <a href="/es" class="hover:text-primary-600 transition-colors">Inicio</a>
+        <svg class="w-4 h-4 text-surface-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+        <span class="text-surface-900 font-medium">Mejor Para</span>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <section class="bg-white border-b border-surface-100 py-12 lg:py-16">
     <div class="max-w-4xl mx-auto px-4 text-center">
-      <h1 class="text-3xl md:text-5xl font-extrabold text-white mb-4">
-        Mejores Herramientas PM <span class="text-primary-400">por Caso de Uso</span>
+      <div class="inline-flex items-center gap-2 text-sm font-medium text-primary-700 bg-primary-50 px-4 py-1.5 rounded-full mb-6">
+        <span class="w-1.5 h-1.5 bg-primary-500 rounded-full"></span>
+        Actualizado febrero 2026
+      </div>
+      <h1 class="text-3xl md:text-4xl lg:text-5xl font-extrabold text-surface-900 mb-4">
+        Mejores Herramientas PM por Caso de Uso
       </h1>
-      <p class="text-lg text-surface-300 max-w-2xl mx-auto">
-        Cada equipo es diferente. Encuentra la herramienta de gestion de proyectos perfecta para tus necesidades especificas.
+      <p class="text-lg text-surface-500 max-w-2xl mx-auto leading-relaxed">
+        Cada equipo es diferente. Encuentra la herramienta de gestión de proyectos perfecta para tus necesidades específicas.
       </p>
     </div>
   </section>
 
-  <section class="py-12">
+  <!-- Use Case Cards -->
+  <section class="py-12 bg-surface-50">
     <div class="max-w-5xl mx-auto px-4">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         {useCases.map((uc) => {
           const topTool = getToolBySlug(uc.topToolSlugs[0])!;
           return (
-            <a href={`/es/mejor/${uc.slug}`} class="group bg-white rounded-2xl border border-surface-200 p-6 hover:shadow-lg hover:border-primary-300 transition-all">
-              <h2 class="font-bold text-xl mb-2 group-hover:text-primary-600 transition-colors">
+            <a href={`/es/mejor/${uc.slug}`} class="group bg-white rounded-xl border border-surface-200 p-6 hover:shadow-lg hover:border-primary-300 transition-all">
+              <h2 class="font-bold text-xl text-surface-800 mb-2 group-hover:text-primary-600 transition-colors">
                 Mejor para {uc.title.es}
               </h2>
               <p class="text-sm text-surface-500 mb-4 line-clamp-2">{uc.description.es}</p>
-              <div class="flex items-center gap-2 mb-3">
-                <span class="text-xs text-surface-400">Top opcion:</span>
-                <span class="bg-primary-50 text-primary-700 text-sm font-medium px-3 py-1 rounded-full">{topTool.name}</span>
+
+              <!-- Tool logo stack -->
+              <div class="flex items-center gap-2 mb-4">
+                <div class="flex -space-x-1.5">
+                  {uc.topToolSlugs.slice(0, 3).map((slug) => {
+                    const tool = getToolBySlug(slug)!;
+                    return <img src={tool.logo} alt={tool.name} class="w-7 h-7 rounded-md object-contain bg-surface-50 border border-white p-0.5" />;
+                  })}
+                </div>
+                <span class="text-xs text-surface-400">{uc.topToolSlugs.length} herramientas clasificadas</span>
               </div>
-              <div class="flex flex-wrap gap-1">
-                {uc.topToolSlugs.slice(1).map((slug) => {
-                  const tool = getToolBySlug(slug)!;
-                  return <span class="bg-surface-100 text-surface-600 text-xs px-2 py-1 rounded-full">{tool.name}</span>;
-                })}
+
+              <!-- Top pick -->
+              <div class="flex items-center gap-2 pt-3 border-t border-surface-100">
+                <span class="text-xs font-medium text-primary-600">Mejor opción:</span>
+                <img src={topTool.logo} alt={topTool.name} class="w-5 h-5 rounded object-contain" />
+                <span class="text-xs font-semibold text-surface-700">{topTool.name}</span>
+                <span class="text-xs text-surface-400">&#9733; {topTool.rating}</span>
               </div>
             </a>
           );
         })}
       </div>
+    </div>
+  </section>
+
+  <!-- Methodology -->
+  <section class="py-10 border-t border-surface-200">
+    <div class="max-w-3xl mx-auto px-4 text-center">
+      <h2 class="text-lg font-bold text-surface-800 mb-2">Cómo Seleccionamos Herramientas</h2>
+      <p class="text-sm text-surface-500 leading-relaxed">
+        Para cada caso de uso, evaluamos herramientas basándonos en criterios relevantes como profundidad de funciones, facilidad de uso, precios y adaptación al tamaño del equipo. Nuestras selecciones se basan en pruebas prácticas, reseñas de usuarios y análisis de funcionalidades en 15 categorías.
+      </p>
+      <p class="text-xs text-surface-400 mt-4">
+        Algunos enlaces en este sitio son enlaces de afiliados. Esto no afecta nuestra independencia editorial.
+        <a href="/es/acerca" class="underline hover:text-surface-600">Más información</a>
+      </p>
     </div>
   </section>
 </Layout>

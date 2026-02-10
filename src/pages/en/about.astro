@@ -1,0 +1,127 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+const title = 'About StackPicker | Independent PM Tool Comparisons';
+const description = 'Learn about StackPicker — an independent comparison site for project management tools. Our methodology, values, and commitment to honest recommendations.';
+---
+
+<Layout title={title} description={description}>
+  <!-- Breadcrumbs -->
+  <div class="border-b border-surface-100 bg-white">
+    <div class="max-w-3xl mx-auto px-4 py-3">
+      <nav class="flex items-center gap-2 text-sm text-surface-400">
+        <a href="/en" class="hover:text-primary-600 transition-colors">Home</a>
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        <span class="text-surface-700 font-medium">About</span>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <section class="bg-white border-b border-surface-200 py-14 lg:py-16">
+    <div class="max-w-3xl mx-auto px-4 text-center">
+      <h1 class="text-3xl md:text-4xl lg:text-5xl font-extrabold text-surface-900 leading-tight mb-5">
+        About StackPicker
+      </h1>
+      <p class="text-lg text-surface-500 max-w-2xl mx-auto">
+        Independent, data-driven comparisons to help your team pick the right project management tool.
+      </p>
+    </div>
+  </section>
+
+  <!-- Content -->
+  <div class="max-w-3xl mx-auto px-4">
+
+    <!-- Who We Are -->
+    <section class="py-8 border-b border-surface-100">
+      <h2 class="text-xl font-bold text-surface-900 mb-3">Who We Are</h2>
+      <p class="text-surface-600 leading-relaxed">
+        StackPicker is an independent comparison site dedicated to helping teams find the right project management tool. We are not owned by or affiliated with any PM tool vendor. Our mission is simple: provide clear, honest, and data-driven comparisons so you can make an informed decision without wading through marketing noise.
+      </p>
+    </section>
+
+    <!-- How We Compare -->
+    <section class="py-8 border-b border-surface-100">
+      <h2 class="text-xl font-bold text-surface-900 mb-3">How We Compare</h2>
+      <p class="text-surface-600 leading-relaxed mb-4">
+        Every tool on StackPicker is evaluated through a rigorous, consistent process:
+      </p>
+      <ul class="space-y-3 text-surface-600">
+        <li class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-primary-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          <span><strong class="text-surface-800">15 feature categories</strong> — from task management and Kanban boards to automation, API access, and sprint management.</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-primary-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          <span><strong class="text-surface-800">Hands-on testing</strong> — we actually use each tool, not just read their feature pages.</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-primary-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          <span><strong class="text-surface-800">Weekly data updates</strong> — pricing changes, new features, and rating adjustments are refreshed regularly.</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-primary-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          <span><strong class="text-surface-800">Bilingual (EN + ES)</strong> — all content is available in English and Spanish to serve a wider audience.</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Our Methodology -->
+    <section class="py-8 border-b border-surface-100">
+      <h2 class="text-xl font-bold text-surface-900 mb-3">Our Methodology</h2>
+      <p class="text-surface-600 leading-relaxed mb-4">
+        Our ratings are transparent and based on four key pillars:
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="bg-surface-50 rounded-xl p-4 border border-surface-100">
+          <h3 class="font-semibold text-surface-800 mb-1">Feature Completeness</h3>
+          <p class="text-sm text-surface-500">How many of the 15 core PM features does the tool support, and how deep is the implementation?</p>
+        </div>
+        <div class="bg-surface-50 rounded-xl p-4 border border-surface-100">
+          <h3 class="font-semibold text-surface-800 mb-1">Pricing Value</h3>
+          <p class="text-sm text-surface-500">What do you actually get for the price? We factor in free tiers, per-user costs, and feature gating.</p>
+        </div>
+        <div class="bg-surface-50 rounded-xl p-4 border border-surface-100">
+          <h3 class="font-semibold text-surface-800 mb-1">Ease of Use</h3>
+          <p class="text-sm text-surface-500">How quickly can a new team get started? We evaluate onboarding, UI quality, and learning curve.</p>
+        </div>
+        <div class="bg-surface-50 rounded-xl p-4 border border-surface-100">
+          <h3 class="font-semibold text-surface-800 mb-1">Integrations</h3>
+          <p class="text-sm text-surface-500">How well does the tool connect with your existing stack? We track API quality and native integrations.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Independence -->
+    <section class="py-8 border-b border-surface-100">
+      <h2 class="text-xl font-bold text-surface-900 mb-3">Our Independence</h2>
+      <p class="text-surface-600 leading-relaxed">
+        We include tools on StackPicker based on their quality and relevance, not on whether they offer an affiliate program. For example, Linear — one of the highest-rated tools on our site — has no affiliate program. We feature it because it deserves to be there. Honest recommendations matter more than commissions, and we will never exclude or downrank a tool just because it does not pay us.
+      </p>
+    </section>
+
+    <!-- Affiliate Disclosure -->
+    <section class="py-8 border-b border-surface-100">
+      <h2 class="text-xl font-bold text-surface-900 mb-3">Affiliate Disclosure</h2>
+      <p class="text-surface-600 leading-relaxed">
+        Some links on StackPicker are affiliate links, which means we may earn a small commission if you sign up for a tool through our site. This comes at no extra cost to you. Importantly, affiliate relationships never influence our rankings, ratings, or editorial recommendations. Tools with no affiliate program receive the same honest evaluation as those that do.
+      </p>
+    </section>
+
+    <!-- Contact CTA -->
+    <section class="py-12 text-center">
+      <h2 class="text-xl font-bold text-surface-900 mb-3">Have Questions?</h2>
+      <p class="text-surface-600 mb-6">
+        We would love to hear from you — whether it is feedback, a partnership inquiry, or just a question about our methodology.
+      </p>
+      <a
+        href="/en/contact"
+        class="inline-flex items-center gap-2 bg-surface-900 hover:bg-surface-800 text-white font-semibold px-7 py-3.5 rounded-xl transition-colors"
+      >
+        Get in Touch
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+      </a>
+    </section>
+
+  </div>
+</Layout>

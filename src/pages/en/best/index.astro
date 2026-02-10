@@ -8,42 +8,84 @@ const description = 'Find the best PM tool for your specific needs. Curated reco
 ---
 
 <Layout title={title} description={description}>
-  <section class="bg-gradient-to-br from-surface-900 via-surface-800 to-primary-900 py-16 lg:py-20">
+  <!-- Breadcrumbs -->
+  <div class="bg-white border-b border-surface-200">
+    <div class="max-w-6xl mx-auto px-4 py-3">
+      <nav class="flex items-center gap-2 text-sm text-surface-500">
+        <a href="/en" class="hover:text-primary-600 transition-colors">Home</a>
+        <svg class="w-4 h-4 text-surface-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+        <span class="text-surface-900 font-medium">Best For</span>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <section class="bg-white border-b border-surface-100 py-12 lg:py-16">
     <div class="max-w-4xl mx-auto px-4 text-center">
-      <h1 class="text-3xl md:text-5xl font-extrabold text-white mb-4">
-        Best PM Tools <span class="text-primary-400">by Use Case</span>
+      <div class="inline-flex items-center gap-2 text-sm font-medium text-primary-700 bg-primary-50 px-4 py-1.5 rounded-full mb-6">
+        <span class="w-1.5 h-1.5 bg-primary-500 rounded-full"></span>
+        Updated February 2026
+      </div>
+      <h1 class="text-3xl md:text-4xl lg:text-5xl font-extrabold text-surface-900 mb-4">
+        Best PM Tools by Use Case
       </h1>
-      <p class="text-lg text-surface-300 max-w-2xl mx-auto">
+      <p class="text-lg text-surface-500 max-w-2xl mx-auto leading-relaxed">
         Every team is different. Find the perfect project management tool for your specific needs and workflow.
       </p>
     </div>
   </section>
 
-  <section class="py-12">
+  <!-- Use Case Cards -->
+  <section class="py-12 bg-surface-50">
     <div class="max-w-5xl mx-auto px-4">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         {useCases.map((uc) => {
           const topTool = getToolBySlug(uc.topToolSlugs[0])!;
           return (
-            <a href={`/en/best/${uc.slug}`} class="group bg-white rounded-2xl border border-surface-200 p-6 hover:shadow-lg hover:border-primary-300 transition-all">
-              <h2 class="font-bold text-xl mb-2 group-hover:text-primary-600 transition-colors">
+            <a href={`/en/best/${uc.slug}`} class="group bg-white rounded-xl border border-surface-200 p-6 hover:shadow-lg hover:border-primary-300 transition-all">
+              <h2 class="font-bold text-xl text-surface-800 mb-2 group-hover:text-primary-600 transition-colors">
                 Best for {uc.title.en}
               </h2>
               <p class="text-sm text-surface-500 mb-4 line-clamp-2">{uc.description.en}</p>
-              <div class="flex items-center gap-2 mb-3">
-                <span class="text-xs text-surface-400">Top pick:</span>
-                <span class="bg-primary-50 text-primary-700 text-sm font-medium px-3 py-1 rounded-full">{topTool.name}</span>
+
+              <!-- Tool logo stack -->
+              <div class="flex items-center gap-2 mb-4">
+                <div class="flex -space-x-1.5">
+                  {uc.topToolSlugs.slice(0, 3).map((slug) => {
+                    const tool = getToolBySlug(slug)!;
+                    return <img src={tool.logo} alt={tool.name} class="w-7 h-7 rounded-md object-contain bg-surface-50 border border-white p-0.5" />;
+                  })}
+                </div>
+                <span class="text-xs text-surface-400">{uc.topToolSlugs.length} tools ranked</span>
               </div>
-              <div class="flex flex-wrap gap-1">
-                {uc.topToolSlugs.slice(1).map((slug) => {
-                  const tool = getToolBySlug(slug)!;
-                  return <span class="bg-surface-100 text-surface-600 text-xs px-2 py-1 rounded-full">{tool.name}</span>;
-                })}
+
+              <!-- Top pick -->
+              <div class="flex items-center gap-2 pt-3 border-t border-surface-100">
+                <span class="text-xs font-medium text-primary-600">Top pick:</span>
+                <img src={topTool.logo} alt={topTool.name} class="w-5 h-5 rounded object-contain" />
+                <span class="text-xs font-semibold text-surface-700">{topTool.name}</span>
+                <span class="text-xs text-surface-400">&#9733; {topTool.rating}</span>
               </div>
             </a>
           );
         })}
       </div>
+    </div>
+  </section>
+
+  <!-- Methodology -->
+  <section class="py-10 border-t border-surface-200">
+    <div class="max-w-3xl mx-auto px-4 text-center">
+      <h2 class="text-lg font-bold text-surface-800 mb-2">How We Select Tools</h2>
+      <p class="text-sm text-surface-500 leading-relaxed">
+        For each use case, we evaluate tools based on relevant criteria like feature depth, ease of use, pricing, and team-size fit. Our picks are based on hands-on testing, user reviews, and feature analysis across 15 categories.
+      </p>
+      <p class="text-xs text-surface-400 mt-4">
+        Some links on this site are affiliate links. This does not affect our editorial independence.
+        <a href="/en/about" class="underline hover:text-surface-600">Learn more</a>
+      </p>
     </div>
   </section>
 </Layout>

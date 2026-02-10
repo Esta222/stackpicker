@@ -61,8 +61,18 @@ function getWinner(key: FeatureKey): 'a' | 'b' | 'tie' {
         <th class="text-left py-3 px-4 font-semibold text-surface-600 w-1/3">
           {lang === 'en' ? 'Feature' : 'Funcion'}
         </th>
-        <th class="text-center py-3 px-4 font-semibold text-surface-800 w-1/3">{toolA.name}</th>
-        <th class="text-center py-3 px-4 font-semibold text-surface-800 w-1/3">{toolB.name}</th>
+        <th class="text-center py-3 px-4 font-semibold text-surface-800 w-1/3">
+          <div class="flex items-center justify-center gap-2">
+            <img src={toolA.logo} alt={toolA.name} class="w-5 h-5 rounded object-contain" />
+            {toolA.name}
+          </div>
+        </th>
+        <th class="text-center py-3 px-4 font-semibold text-surface-800 w-1/3">
+          <div class="flex items-center justify-center gap-2">
+            <img src={toolB.logo} alt={toolB.name} class="w-5 h-5 rounded object-contain" />
+            {toolB.name}
+          </div>
+        </th>
       </tr>
     </thead>
     <tbody>

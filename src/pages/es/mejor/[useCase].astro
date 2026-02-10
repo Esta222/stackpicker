@@ -33,82 +33,91 @@ const jsonLd = {
 };
 ---
 
-<Layout title={title} description={description}>
+<Layout title={title} description={description} lang="es">
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
-  <!-- Hero -->
-  <section class="bg-gradient-to-br from-surface-900 via-surface-800 to-primary-900 py-16 lg:py-20">
-    <div class="max-w-4xl mx-auto px-4 text-center">
-      <h1 class="text-3xl md:text-5xl font-extrabold text-white mb-4">
-        Mejores Herramientas PM para <span class="text-primary-400">{useCase.title.es}</span>
+  <!-- Header -->
+  <section class="bg-white border-b border-surface-200 pt-6 pb-10">
+    <div class="max-w-5xl mx-auto px-4">
+      <!-- Breadcrumb -->
+      <nav class="flex items-center gap-1.5 text-xs text-surface-400 mb-6">
+        <a href="/es" class="hover:text-surface-600 transition-colors">Inicio</a>
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        <a href="/es/mejor" class="hover:text-surface-600 transition-colors">Mejor Para</a>
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        <span class="text-surface-600">{useCase.title.es}</span>
+      </nav>
+
+      <div class="flex items-center gap-2 mb-2">
+        <span class="text-xs font-medium text-primary-600 bg-primary-50 px-2.5 py-1 rounded-full">Actualizado Feb 2026</span>
+      </div>
+
+      <h1 class="text-2xl md:text-3xl font-extrabold text-surface-900 mb-2">
+        Mejores Herramientas PM para {useCase.title.es}
       </h1>
-      <p class="text-lg text-surface-300 max-w-2xl mx-auto">{useCase.description.es}</p>
+      <p class="text-surface-500 max-w-2xl">{useCase.description.es}</p>
     </div>
   </section>
 
-  <!-- Criterios -->
-  <section class="py-10 bg-white border-b border-surface-200">
-    <div class="max-w-4xl mx-auto px-4">
-      <h2 class="text-xl font-bold mb-4">Que Evaluamos</h2>
+  <!-- Selection Criteria -->
+  <section class="py-8 border-b border-surface-200">
+    <div class="max-w-5xl mx-auto px-4">
+      <h2 class="text-sm font-bold text-surface-600 mb-3 uppercase tracking-wider">Qu&eacute; Evaluamos</h2>
       <div class="flex flex-wrap gap-2">
         {useCase.criteria.es.map((criterion) => (
-          <span class="bg-primary-50 text-primary-700 text-sm px-4 py-2 rounded-full font-medium">{criterion}</span>
+          <span class="bg-primary-50 text-primary-700 text-xs font-medium px-3 py-1.5 rounded-full">{criterion}</span>
         ))}
       </div>
     </div>
   </section>
 
-  <!-- Herramientas Ranqueadas -->
-  <section class="py-12">
+  <!-- Ranked Tools -->
+  <section class="py-10">
     <div class="max-w-5xl mx-auto px-4">
-      <h2 class="text-2xl font-bold mb-8">Nuestras {topTools.length} Mejores Opciones</h2>
-      <div class="space-y-8">
+      <h2 class="text-xl font-bold text-surface-900 mb-6">Nuestras {topTools.length} Mejores Opciones</h2>
+      <div class="space-y-4">
         {topTools.map((tool, index) => (
-          <div class="bg-white rounded-2xl border border-surface-200 overflow-hidden hover:shadow-lg transition-shadow">
+          <div class="bg-white rounded-xl border border-surface-200 overflow-hidden hover:shadow-md transition-shadow">
             {index === 0 && (
-              <div class="bg-primary-600 text-white text-sm font-semibold px-6 py-2 text-center">
-                Nuestra Opcion #1 para {useCase.title.es}
+              <div class="bg-primary-600 text-white text-xs font-semibold px-5 py-1.5 flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                Nuestra Opci&oacute;n #1 para {useCase.title.es}
               </div>
             )}
-            <div class="p-6 md:p-8">
-              <div class="flex items-start justify-between mb-6">
-                <div class="flex items-center gap-4">
-                  <div class={`w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 ${index === 0 ? 'bg-primary-100' : 'bg-surface-100'}`}>
-                    <span class={`font-bold text-2xl ${index === 0 ? 'text-primary-600' : 'text-surface-600'}`}>{tool.name.charAt(0)}</span>
-                  </div>
+            <div class="p-5">
+              <div class="flex items-start justify-between gap-4 mb-4">
+                <div class="flex items-center gap-3">
+                  <img src={tool.logo} alt={tool.name} class="w-10 h-10 rounded-lg object-contain bg-surface-50 p-1 shrink-0" />
                   <div>
-                    <div class="flex items-center gap-3">
-                      <h3 class="font-bold text-2xl">{tool.name}</h3>
-                      <span class={`text-xs font-bold px-2.5 py-1 rounded-full ${index === 0 ? 'bg-primary-100 text-primary-700' : 'bg-surface-100 text-surface-500'}`}>
-                        #{index + 1}
-                      </span>
+                    <div class="flex items-center gap-2">
+                      <h3 class="font-bold text-lg text-surface-800">{tool.name}</h3>
+                      <span class="text-[10px] font-bold text-surface-400 bg-surface-100 px-1.5 py-0.5 rounded">#{index + 1}</span>
                     </div>
-                    <p class="text-surface-500">{tool.tagline}</p>
+                    <p class="text-xs text-surface-400">{tool.tagline}</p>
                   </div>
                 </div>
                 <div class="text-right shrink-0">
-                  <RatingStars rating={tool.rating} size="md" />
-                  <div class="text-sm text-surface-500 mt-1">
-                    {tool.pricing.hasFree ? (
-                      <span class="text-accent-600 font-medium">Plan gratuito disponible</span>
-                    ) : (
-                      <span>Desde <span class="font-bold text-surface-800">${tool.pricing.startingPrice}</span>/usuario/mes</span>
-                    )}
+                  <RatingStars rating={tool.rating} size="sm" />
+                  <div class="mt-1">
+                    {tool.pricing.hasFree
+                      ? <span class="text-xs font-medium text-accent-600 bg-accent-50 px-2 py-0.5 rounded-full">Plan gratuito disponible</span>
+                      : <span class="text-xs text-surface-500">Desde <span class="font-bold text-surface-800">${tool.pricing.startingPrice}</span>/usuario/mes</span>
+                    }
                   </div>
                 </div>
               </div>
 
-              <p class="text-surface-600 mb-4">{tool.description.es}</p>
-
-              <div class="mb-6">
-                <h4 class="font-semibold text-sm text-surface-500 mb-2 uppercase tracking-wider">Por que es ideal para {useCase.title.es.toLowerCase()}</h4>
-                <p class="text-surface-700">{tool.bestFor.es}</p>
+              <!-- Best For badge -->
+              <div class="mb-3">
+                <span class="text-xs font-medium text-primary-700 bg-primary-50 px-2.5 py-1 rounded-full">Ideal para: {tool.bestFor.es}</span>
               </div>
+
+              <p class="text-surface-600 text-sm mb-4">{tool.description.es}</p>
 
               <ProsCons tool={tool} lang="es" />
 
-              <div class="flex items-center gap-4 mt-6 pt-6 border-t border-surface-100">
-                <CTAButton tool={tool} lang="es" size="md" />
+              <div class="flex flex-wrap items-center gap-3 mt-4 pt-4 border-t border-surface-100">
+                <CTAButton tool={tool} lang="es" size="sm" />
                 <a href={`/es/alternativas/${tool.slug}`} class="text-sm text-primary-600 hover:text-primary-700 font-medium">
                   Ver alternativas &rarr;
                 </a>
@@ -120,27 +129,32 @@ const jsonLd = {
     </div>
   </section>
 
-  <!-- Tabla Comparativa -->
-  <section class="py-12 bg-white">
+  <!-- Comparison Table -->
+  <section class="py-10 bg-white border-y border-surface-200">
     <div class="max-w-5xl mx-auto px-4">
-      <h2 class="text-2xl font-bold mb-6">Comparacion Lado a Lado</h2>
+      <h2 class="text-xl font-bold text-surface-900 mb-4">Comparaci&oacute;n Lado a Lado</h2>
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
           <thead>
-            <tr class="border-b-2 border-surface-200">
-              <th class="text-left py-3 px-4 font-semibold text-surface-600">Herramienta</th>
-              <th class="text-center py-3 px-4 font-semibold text-surface-600">Rating</th>
-              <th class="text-center py-3 px-4 font-semibold text-surface-600">Plan Gratis</th>
-              <th class="text-center py-3 px-4 font-semibold text-surface-600">Precio</th>
-              <th class="text-center py-3 px-4 font-semibold text-surface-600">Integraciones</th>
-              <th class="text-center py-3 px-4 font-semibold text-surface-600">Tiempo</th>
-              <th class="text-center py-3 px-4 font-semibold text-surface-600">Sprints</th>
+            <tr class="border-b-2 border-surface-200 text-left">
+              <th class="py-3 pr-4 font-semibold text-surface-500 text-xs uppercase tracking-wider">Herramienta</th>
+              <th class="py-3 px-4 font-semibold text-surface-500 text-xs uppercase tracking-wider text-center">Rating</th>
+              <th class="py-3 px-4 font-semibold text-surface-500 text-xs uppercase tracking-wider text-center">Plan Gratis</th>
+              <th class="py-3 px-4 font-semibold text-surface-500 text-xs uppercase tracking-wider text-center">Precio</th>
+              <th class="py-3 px-4 font-semibold text-surface-500 text-xs uppercase tracking-wider text-center">Integraciones</th>
+              <th class="py-3 px-4 font-semibold text-surface-500 text-xs uppercase tracking-wider text-center">Tiempo</th>
+              <th class="py-3 px-4 font-semibold text-surface-500 text-xs uppercase tracking-wider text-center">Sprints</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody class="divide-y divide-surface-100">
             {topTools.map((tool, i) => (
-              <tr class={`border-b border-surface-100 ${i === 0 ? 'bg-primary-50/50' : 'hover:bg-surface-50'}`}>
-                <td class="py-3 px-4 font-semibold">{tool.name}</td>
+              <tr class={i === 0 ? 'bg-primary-50/50' : 'hover:bg-surface-50/50 transition-colors'}>
+                <td class="py-3 pr-4">
+                  <div class="flex items-center gap-2">
+                    <img src={tool.logo} alt={tool.name} class="w-5 h-5 rounded object-contain" />
+                    <span class="font-semibold text-surface-800">{tool.name}</span>
+                  </div>
+                </td>
                 <td class="text-center py-3 px-4"><span class="text-yellow-500">&#9733;</span> {tool.rating}</td>
                 <td class="text-center py-3 px-4">{tool.pricing.hasFree ? <span class="text-accent-600 font-bold">&#10003;</span> : <span class="text-surface-300">&mdash;</span>}</td>
                 <td class="text-center py-3 px-4">{tool.pricing.hasFree ? 'Gratis' : `$${tool.pricing.startingPrice}`}</td>
@@ -155,20 +169,48 @@ const jsonLd = {
     </div>
   </section>
 
-  <!-- Otros Casos -->
-  <section class="py-12">
+  <!-- Trust / Methodology -->
+  <section class="py-8 border-b border-surface-200">
     <div class="max-w-5xl mx-auto px-4">
-      <h2 class="text-2xl font-bold mb-6 text-center">Explorar por Caso de Uso</h2>
-      <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-        {useCases
-          .filter((uc) => uc.slug !== useCase.slug)
-          .map((uc) => (
-            <a href={`/es/mejor/${uc.slug}`} class="group bg-white rounded-xl border border-surface-200 p-5 hover:border-primary-300 hover:shadow-md transition-all text-center">
-              <h3 class="font-bold text-surface-800 group-hover:text-primary-600 transition-colors">{uc.title.es}</h3>
-              <p class="text-xs text-surface-500 mt-1">{uc.topToolSlugs.length} herramientas comparadas</p>
-            </a>
-          ))}
+      <div class="bg-surface-50 rounded-xl p-5">
+        <h2 class="text-sm font-bold text-surface-600 mb-2 uppercase tracking-wider">C&oacute;mo Clasificamos las Herramientas</h2>
+        <p class="text-xs text-surface-500 leading-relaxed">
+          Nuestras clasificaciones se basan en pruebas pr&aacute;cticas, an&aacute;lisis de funciones, evaluaci&oacute;n de precios y comentarios de usuarios reales.
+          Reevaluamos las herramientas trimestralmente para asegurar que nuestras recomendaciones se mantengan actualizadas. Las asociaciones de afiliados no influyen en nuestras clasificaciones ni en nuestras decisiones editoriales.
+        </p>
       </div>
     </div>
   </section>
+
+  <!-- Other Use Cases -->
+  <section class="py-10">
+    <div class="max-w-5xl mx-auto px-4">
+      <h2 class="text-xl font-bold text-surface-900 mb-6 text-center">Explorar por Caso de Uso</h2>
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+        {useCases
+          .filter((uc) => uc.slug !== useCase.slug)
+          .map((uc) => {
+            const ucTools = uc.topToolSlugs.slice(0, 3).map((s) => getToolBySlug(s)!);
+            return (
+              <a href={`/es/mejor/${uc.slug}`} class="group bg-white rounded-xl border border-surface-200 p-4 hover:border-primary-300 hover:shadow-sm transition-all">
+                <div class="flex items-center gap-1 mb-2">
+                  {ucTools.map((t) => (
+                    <img src={t.logo} alt={t.name} class="w-5 h-5 rounded object-contain bg-surface-50 p-0.5" />
+                  ))}
+                </div>
+                <h3 class="font-bold text-sm text-surface-800 group-hover:text-primary-600 transition-colors">{uc.title.es}</h3>
+                <p class="text-xs text-surface-400 mt-0.5">{uc.topToolSlugs.length} herramientas comparadas</p>
+              </a>
+            );
+          })}
+      </div>
+    </div>
+  </section>
+
+  <!-- Affiliate Disclosure -->
+  <div class="max-w-5xl mx-auto px-4 py-8">
+    <p class="text-xs text-surface-400 text-center">
+      Algunos enlaces en esta p&aacute;gina son enlaces de afiliados. Podemos ganar una comisi&oacute;n sin costo adicional para ti. Esto no afecta nuestra independencia editorial.
+    </p>
+  </div>
 </Layout>
