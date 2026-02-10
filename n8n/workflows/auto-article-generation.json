@@ -1,0 +1,543 @@
+{
+  "name": "StackPicker: Auto Article Generation",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 10,
+              "triggerAtMinute": 0
+            }
+          ]
+        },
+        "options": {
+          "cronExpression": {
+            "mode": "custom",
+            "expression": "0 10 * * 1,3,5"
+          }
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 300],
+      "notes": "Runs every Monday, Wednesday, and Friday at 10:00 AM UTC"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.ahrefs.com/v3/keywords-explorer/google/search-suggestions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{$credentials.ahrefsApi.apiKey}}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "select",
+              "value": "keyword,volume,keyword_difficulty,cpc,cps"
+            },
+            {
+              "name": "seed_keywords",
+              "value": "project management tools,best pm software,asana vs monday,clickup vs notion,trello vs jira,asana alternatives,monday alternatives,clickup alternatives,notion alternatives,best project management for startups,best project management for remote teams,best project management for developers,jira vs linear,wrike vs smartsheet,basecamp alternatives"
+            },
+            {
+              "name": "country",
+              "value": "us"
+            },
+            {
+              "name": "limit",
+              "value": "100"
+            },
+            {
+              "name": "order_by",
+              "value": "volume:desc"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "ahrefs-get-keywords",
+      "name": "Ahrefs API: Get Keywords",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ahrefs-api-cred",
+          "name": "Ahrefs API Key"
+        }
+      },
+      "notes": "Fetches keyword suggestions from Ahrefs Keywords Explorer API. Targets PM tool comparison, alternatives, and best-for keywords."
+    },
+    {
+      "parameters": {
+        "jsCode": "// Filter keywords for low-difficulty, buyer-intent opportunities\nconst ahrefsData = $input.first().json;\nconst keywords = ahrefsData.keywords || ahrefsData.data || ahrefsData || [];\n\n// Existing pages we already cover (slugs from the StackPicker site)\nconst existingVsPages = [\n  'asana-vs-monday', 'clickup-vs-notion', 'trello-vs-jira',\n  'monday-vs-clickup', 'notion-vs-asana', 'asana-vs-clickup',\n  'monday-vs-asana', 'clickup-vs-jira', 'notion-vs-trello',\n  'jira-vs-linear'\n];\nconst existingAlternativePages = [\n  'asana', 'monday', 'clickup', 'notion', 'trello',\n  'jira', 'basecamp', 'wrike', 'smartsheet', 'linear'\n];\nconst existingBestPages = [\n  'startups', 'remote-teams', 'software-development',\n  'small-business', 'enterprise', 'freelancers'\n];\n\n// Buyer intent terms\nconst buyerIntentTerms = [\n  'vs', 'versus', 'compared', 'comparison', 'alternative',\n  'alternatives', 'best', 'top', 'review', 'pricing',\n  'free', 'cheap', 'affordable', 'for small', 'for startup',\n  'for enterprise', 'for remote', 'for developer', 'for teams',\n  'like', 'similar to', 'replacement', 'switch from',\n  'mejor', 'alternativa', 'comparacion', 'gratis', 'barato'\n];\n\nconst filtered = (Array.isArray(keywords) ? keywords : []).filter(kw => {\n  const keyword = (kw.keyword || '').toLowerCase().trim();\n  const kd = kw.keyword_difficulty ?? kw.kd ?? 100;\n  const volume = kw.volume ?? kw.search_volume ?? 0;\n\n  // Filter: KD < 25, volume > 100\n  if (kd >= 25 || volume <= 100) return false;\n\n  // Must contain buyer intent terms\n  const hasBuyerIntent = buyerIntentTerms.some(term => keyword.includes(term));\n  if (!hasBuyerIntent) return false;\n\n  // Check not already covered\n  // For \"vs\" articles - normalize to slug format and check\n  if (keyword.includes(' vs ') || keyword.includes(' versus ')) {\n    const normalized = keyword\n      .replace(/versus/g, 'vs')\n      .replace(/\\.com/g, '')\n      .replace(/[^a-z0-9 vs]/g, '')\n      .trim();\n    const parts = normalized.split(' vs ').map(p => p.trim().replace(/\\s+/g, '-'));\n    if (parts.length === 2) {\n      const slug1 = `${parts[0]}-vs-${parts[1]}`;\n      const slug2 = `${parts[1]}-vs-${parts[0]}`;\n      if (existingVsPages.includes(slug1) || existingVsPages.includes(slug2)) {\n        return false;\n      }\n    }\n  }\n\n  // For \"alternatives\" articles\n  if (keyword.includes('alternative')) {\n    const toolMatch = keyword.match(/^(\\w+)\\s+alternative/);\n    if (toolMatch && existingAlternativePages.includes(toolMatch[1])) {\n      return false;\n    }\n  }\n\n  return true;\n});\n\n// Sort by opportunity score: volume / (kd + 1)\nconst scored = filtered.map(kw => ({\n  ...kw,\n  opportunityScore: (kw.volume || 0) / ((kw.keyword_difficulty || kw.kd || 1) + 1)\n})).sort((a, b) => b.opportunityScore - a.opportunityScore);\n\nreturn [{ json: { filteredKeywords: scored, totalFound: scored.length } }];"
+      },
+      "id": "filter-keywords",
+      "name": "Filter Keywords",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [520, 300],
+      "notes": "Filters Ahrefs results: KD < 25, volume > 100, buyer intent terms present, not already covered by existing StackPicker pages."
+    },
+    {
+      "parameters": {
+        "jsCode": "// Select the highest-opportunity keyword and determine article type\nconst data = $input.first().json;\nconst keywords = data.filteredKeywords || [];\n\nif (keywords.length === 0) {\n  return [{ json: { skip: true, reason: 'No qualifying keywords found this run.' } }];\n}\n\nconst bestKeyword = keywords[0];\nconst keyword = (bestKeyword.keyword || '').toLowerCase();\n\n// Determine article type\nlet articleType = 'best-for'; // default\nlet toolSlugsInvolved = [];\nlet enSlugPath = '';\nlet esSlugPath = '';\n\n// Known tool name to slug mapping\nconst toolNameToSlug = {\n  'asana': 'asana', 'monday': 'monday', 'monday.com': 'monday',\n  'clickup': 'clickup', 'click up': 'clickup',\n  'notion': 'notion', 'trello': 'trello', 'jira': 'jira',\n  'basecamp': 'basecamp', 'wrike': 'wrike',\n  'smartsheet': 'smartsheet', 'linear': 'linear',\n  'todoist': 'todoist', 'teamwork': 'teamwork',\n  'airtable': 'airtable', 'hive': 'hive',\n  'zoho projects': 'zoho-projects', 'ms project': 'ms-project',\n  'microsoft project': 'ms-project'\n};\n\n// Check if it's a \"vs\" comparison\nif (keyword.includes(' vs ') || keyword.includes(' versus ')) {\n  articleType = 'vs';\n  const normalized = keyword.replace(/versus/g, 'vs').replace(/\\.com/g, '');\n  const parts = normalized.split(' vs ').map(p => p.trim());\n  if (parts.length === 2) {\n    const slugA = toolNameToSlug[parts[0]] || parts[0].replace(/\\s+/g, '-');\n    const slugB = toolNameToSlug[parts[1]] || parts[1].replace(/\\s+/g, '-');\n    toolSlugsInvolved = [slugA, slugB];\n    enSlugPath = `en/vs/${slugA}-vs-${slugB}`;\n    esSlugPath = `es/vs/${slugA}-vs-${slugB}`;\n  }\n}\n// Check if it's an \"alternatives\" article\nelse if (keyword.includes('alternative') || keyword.includes('alternativa') ||\n         keyword.includes('replacement') || keyword.includes('similar to') ||\n         keyword.includes('like ')) {\n  articleType = 'alternatives';\n  // Try to extract the tool name\n  for (const [name, slug] of Object.entries(toolNameToSlug)) {\n    if (keyword.includes(name)) {\n      toolSlugsInvolved = [slug];\n      enSlugPath = `en/alternatives/${slug}`;\n      esSlugPath = `es/alternativas/${slug}`;\n      break;\n    }\n  }\n  // If no known tool found, create a generic slug\n  if (toolSlugsInvolved.length === 0) {\n    const toolGuess = keyword.replace(/alternative(s)?|replacement(s)?|similar to|like /g, '').trim().replace(/\\s+/g, '-');\n    toolSlugsInvolved = [toolGuess];\n    enSlugPath = `en/alternatives/${toolGuess}`;\n    esSlugPath = `es/alternativas/${toolGuess}`;\n  }\n}\n// Otherwise it's a \"best for\" article\nelse {\n  articleType = 'best-for';\n  // Extract the use case from the keyword\n  const useCaseMatch = keyword\n    .replace(/best (project management|pm) (tools?|software|apps?)( for)?/gi, '')\n    .replace(/top \\d+/gi, '')\n    .replace(/in 202\\d/gi, '')\n    .trim()\n    .replace(/\\s+/g, '-');\n  enSlugPath = `en/best/${useCaseMatch}`;\n  esSlugPath = `es/mejor/${useCaseMatch}`;\n\n  // Try to find relevant tools for this use case\n  const allTools = ['asana', 'monday', 'clickup', 'notion', 'trello', 'jira', 'basecamp', 'wrike', 'smartsheet', 'linear'];\n  toolSlugsInvolved = allTools.slice(0, 5); // default top 5\n}\n\nreturn [{\n  json: {\n    skip: false,\n    keyword: bestKeyword.keyword,\n    volume: bestKeyword.volume,\n    kd: bestKeyword.keyword_difficulty || bestKeyword.kd,\n    cpc: bestKeyword.cpc,\n    opportunityScore: bestKeyword.opportunityScore,\n    articleType: articleType,\n    toolSlugsInvolved: toolSlugsInvolved,\n    enSlugPath: enSlugPath,\n    esSlugPath: esSlugPath,\n    enFileName: `src/pages/${enSlugPath}.astro`,\n    esFileName: `src/pages/${esSlugPath}.astro`,\n    alternativesCount: keywords.length\n  }\n}];"
+      },
+      "id": "select-best-keyword",
+      "name": "Select Best Keyword",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [780, 300],
+      "notes": "Picks the highest opportunity-score keyword. Determines article type (vs, alternatives, or best-for) and generates file paths for EN/ES."
+    },
+    {
+      "parameters": {
+        "jsCode": "// Load relevant tool data based on the selected keyword and involved tools\nconst selection = $input.first().json;\n\nif (selection.skip) {\n  return [{ json: { skip: true, reason: selection.reason } }];\n}\n\n// Full tool database (mirrors src/data/tools.ts)\nconst tools = [\n  {\n    id: 'asana', name: 'Asana', slug: 'asana',\n    tagline: 'Work management platform for teams',\n    description: {\n      en: 'Asana is a web and mobile work management platform designed to help teams organize, track, and manage their work and projects.',\n      es: 'Asana es una plataforma de gestion de trabajo web y movil disenada para ayudar a los equipos a organizar, rastrear y gestionar su trabajo y proyectos.'\n    },\n    website: 'https://asana.com',\n    pricing: { hasFree: true, startingPrice: 10.99 },\n    rating: 4.3,\n    pros: {\n      en: ['Intuitive interface', 'Strong automation features', 'Excellent integrations', 'Good free tier', 'Multiple project views'],\n      es: ['Interfaz intuitiva', 'Fuertes funciones de automatizacion', 'Excelentes integraciones', 'Buen plan gratuito', 'Multiples vistas de proyecto']\n    },\n    cons: {\n      en: ['Expensive at scale', 'No built-in time tracking', 'Limited customization on free plan', 'Can be overwhelming for simple projects'],\n      es: ['Costoso a escala', 'Sin seguimiento de tiempo integrado', 'Personalizacion limitada en plan gratuito', 'Puede ser abrumador para proyectos simples']\n    },\n    features: { taskManagement: true, timeline: true, kanban: true, calendar: true, docs: false, whiteboard: false, timeTracking: false, reporting: true, automation: true, integrations: 200, api: true, mobile: true, collaboration: true, customFields: true, goals: true, sprints: false },\n    bestFor: { en: 'Marketing teams and cross-functional projects', es: 'Equipos de marketing y proyectos multifuncionales' },\n    companySize: ['small', 'medium', 'enterprise'],\n    categories: ['project-management', 'work-management']\n  },\n  {\n    id: 'monday', name: 'Monday.com', slug: 'monday',\n    tagline: 'Work OS for teams of all sizes',\n    description: {\n      en: 'Monday.com is a cloud-based Work OS that lets teams create workflow apps to run processes, projects, and everyday work.',\n      es: 'Monday.com es un sistema operativo de trabajo basado en la nube que permite a los equipos crear aplicaciones de flujo de trabajo.'\n    },\n    website: 'https://monday.com',\n    pricing: { hasFree: true, startingPrice: 9 },\n    rating: 4.4,\n    pros: {\n      en: ['Highly visual and colorful interface', 'Very flexible and customizable', 'Strong automation engine', 'Great templates marketplace', 'Good CRM integration'],\n      es: ['Interfaz altamente visual y colorida', 'Muy flexible y personalizable', 'Potente motor de automatizacion', 'Gran mercado de plantillas', 'Buena integracion CRM']\n    },\n    cons: {\n      en: ['Pricing adds up quickly', 'Free plan very limited', 'Can be slow with large datasets', 'Steep learning curve for advanced features'],\n      es: ['Los precios se acumulan rapidamente', 'Plan gratuito muy limitado', 'Puede ser lento con grandes conjuntos de datos', 'Curva de aprendizaje pronunciada']\n    },\n    features: { taskManagement: true, timeline: true, kanban: true, calendar: true, docs: true, whiteboard: true, timeTracking: true, reporting: true, automation: true, integrations: 200, api: true, mobile: true, collaboration: true, customFields: true, goals: false, sprints: true },\n    bestFor: { en: 'Teams wanting a highly visual and customizable work OS', es: 'Equipos que quieren un sistema operativo de trabajo visual y personalizable' },\n    companySize: ['small', 'medium', 'enterprise'],\n    categories: ['project-management', 'work-os', 'crm']\n  },\n  {\n    id: 'clickup', name: 'ClickUp', slug: 'clickup',\n    tagline: 'One app to replace them all',\n    description: {\n      en: 'ClickUp is an all-in-one productivity platform that combines project management, docs, goals, and chat in a single application.',\n      es: 'ClickUp es una plataforma de productividad todo-en-uno que combina gestion de proyectos, documentos, objetivos y chat en una sola aplicacion.'\n    },\n    website: 'https://clickup.com',\n    pricing: { hasFree: true, startingPrice: 7 },\n    rating: 4.2,\n    pros: {\n      en: ['Most features for the price', 'Generous free plan', 'All-in-one platform', 'Highly customizable views', 'Built-in docs and whiteboards'],\n      es: ['Mas funciones por el precio', 'Plan gratuito generoso', 'Plataforma todo-en-uno', 'Vistas altamente personalizables', 'Documentos y pizarras integrados']\n    },\n    cons: {\n      en: ['Can feel overwhelming', 'Performance issues with large workspaces', 'Frequent UI changes', 'Mobile app less polished'],\n      es: ['Puede sentirse abrumador', 'Problemas de rendimiento con grandes espacios', 'Cambios frecuentes en la interfaz', 'App movil menos pulida']\n    },\n    features: { taskManagement: true, timeline: true, kanban: true, calendar: true, docs: true, whiteboard: true, timeTracking: true, reporting: true, automation: true, integrations: 1000, api: true, mobile: true, collaboration: true, customFields: true, goals: true, sprints: true },\n    bestFor: { en: 'Teams wanting maximum features at lowest cost', es: 'Equipos que quieren maximas funciones al menor costo' },\n    companySize: ['freelancer', 'small', 'medium', 'enterprise'],\n    categories: ['project-management', 'productivity', 'collaboration']\n  },\n  {\n    id: 'notion', name: 'Notion', slug: 'notion',\n    tagline: 'Connected workspace for docs and projects',\n    description: {\n      en: 'Notion is an all-in-one workspace that blends notes, docs, project management, and wikis into a single flexible tool.',\n      es: 'Notion es un espacio de trabajo todo-en-uno que combina notas, documentos, gestion de proyectos y wikis en una sola herramienta flexible.'\n    },\n    website: 'https://notion.so',\n    pricing: { hasFree: true, startingPrice: 8 },\n    rating: 4.5,\n    pros: {\n      en: ['Extremely flexible', 'Beautiful design', 'Great for documentation', 'Strong template gallery', 'AI features built-in'],\n      es: ['Extremadamente flexible', 'Diseno hermoso', 'Excelente para documentacion', 'Gran galeria de plantillas', 'Funciones de IA integradas']\n    },\n    cons: {\n      en: ['Not ideal for complex project management', 'Can be slow', 'Offline mode limited', 'Learning curve for databases'],\n      es: ['No ideal para gestion de proyectos complejos', 'Puede ser lento', 'Modo offline limitado', 'Curva de aprendizaje para bases de datos']\n    },\n    features: { taskManagement: true, timeline: true, kanban: true, calendar: true, docs: true, whiteboard: false, timeTracking: false, reporting: false, automation: true, integrations: 100, api: true, mobile: true, collaboration: true, customFields: true, goals: false, sprints: true },\n    bestFor: { en: 'Teams wanting a flexible, docs-first workspace', es: 'Equipos que quieren un espacio de trabajo flexible centrado en documentos' },\n    companySize: ['freelancer', 'small', 'medium'],\n    categories: ['knowledge-management', 'project-management', 'docs']\n  },\n  {\n    id: 'trello', name: 'Trello', slug: 'trello',\n    tagline: 'Visual tool for organizing work',\n    description: {\n      en: 'Trello is a visual collaboration tool that uses boards, lists, and cards to organize projects and tasks.',\n      es: 'Trello es una herramienta de colaboracion visual que usa tableros, listas y tarjetas para organizar proyectos y tareas.'\n    },\n    website: 'https://trello.com',\n    pricing: { hasFree: true, startingPrice: 5 },\n    rating: 4.4,\n    pros: {\n      en: ['Dead simple to use', 'Great free plan', 'Perfect for Kanban', 'Strong Power-Up ecosystem', 'Fast and lightweight'],\n      es: ['Extremadamente facil de usar', 'Gran plan gratuito', 'Perfecto para Kanban', 'Fuerte ecosistema de Power-Ups', 'Rapido y ligero']\n    },\n    cons: {\n      en: ['Limited for complex projects', 'No native Gantt chart', 'Reporting is basic', 'Not ideal for large teams'],\n      es: ['Limitado para proyectos complejos', 'Sin diagrama de Gantt nativo', 'Reportes basicos', 'No ideal para equipos grandes']\n    },\n    features: { taskManagement: true, timeline: true, kanban: true, calendar: true, docs: false, whiteboard: false, timeTracking: false, reporting: false, automation: true, integrations: 200, api: true, mobile: true, collaboration: true, customFields: true, goals: false, sprints: false },\n    bestFor: { en: 'Small teams wanting simple, visual task management', es: 'Equipos pequenos que quieren gestion de tareas visual y simple' },\n    companySize: ['freelancer', 'small'],\n    categories: ['project-management', 'kanban']\n  },\n  {\n    id: 'jira', name: 'Jira', slug: 'jira',\n    tagline: 'Issue & project tracking for dev teams',\n    description: {\n      en: 'Jira is a project management tool designed for agile software development teams to plan, track, and release software.',\n      es: 'Jira es una herramienta de gestion de proyectos disenada para equipos de desarrollo de software agil.'\n    },\n    website: 'https://atlassian.com/software/jira',\n    pricing: { hasFree: true, startingPrice: 7.75 },\n    rating: 4.1,\n    pros: {\n      en: ['Industry standard for software teams', 'Powerful agile features', 'Deep customization', 'Strong marketplace', 'Excellent reporting'],\n      es: ['Estandar de la industria para equipos de software', 'Potentes funciones agiles', 'Profunda personalizacion', 'Fuerte mercado', 'Excelentes reportes']\n    },\n    cons: {\n      en: ['Steep learning curve', 'Overkill for non-dev teams', 'UI can feel dated', 'Complex administration'],\n      es: ['Curva de aprendizaje pronunciada', 'Excesivo para equipos no tech', 'La interfaz puede sentirse anticuada', 'Administracion compleja']\n    },\n    features: { taskManagement: true, timeline: true, kanban: true, calendar: false, docs: false, whiteboard: false, timeTracking: true, reporting: true, automation: true, integrations: 3000, api: true, mobile: true, collaboration: true, customFields: true, goals: false, sprints: true },\n    bestFor: { en: 'Software development and engineering teams', es: 'Equipos de desarrollo de software e ingenieria' },\n    companySize: ['small', 'medium', 'enterprise'],\n    categories: ['project-management', 'agile', 'software-development']\n  },\n  {\n    id: 'basecamp', name: 'Basecamp', slug: 'basecamp',\n    tagline: 'All-in-one project management & team communication',\n    description: {\n      en: 'Basecamp is a real-time communication and project management tool that provides a simple, organized way for teams to collaborate.',\n      es: 'Basecamp es una herramienta de comunicacion y gestion de proyectos que proporciona una forma simple y organizada para que los equipos colaboren.'\n    },\n    website: 'https://basecamp.com',\n    pricing: { hasFree: false, startingPrice: 15 },\n    rating: 4.0,\n    pros: {\n      en: ['Simple and opinionated', 'Flat pricing for teams', 'Built-in chat (Campfire)', 'No per-user pricing (Business)', 'Great for remote teams'],\n      es: ['Simple y con opiniones claras', 'Precio fijo para equipos', 'Chat integrado (Campfire)', 'Sin precio por usuario (Business)', 'Excelente para equipos remotos']\n    },\n    cons: {\n      en: ['No Gantt charts', 'Limited customization', 'No time tracking', 'Basic reporting', 'No kanban boards'],\n      es: ['Sin diagramas de Gantt', 'Personalizacion limitada', 'Sin seguimiento de tiempo', 'Reportes basicos', 'Sin tableros kanban']\n    },\n    features: { taskManagement: true, timeline: false, kanban: false, calendar: true, docs: true, whiteboard: false, timeTracking: false, reporting: false, automation: false, integrations: 50, api: true, mobile: true, collaboration: true, customFields: false, goals: false, sprints: false },\n    bestFor: { en: 'Small to medium teams wanting simplicity', es: 'Equipos pequenos a medianos que quieren simplicidad' },\n    companySize: ['small', 'medium'],\n    categories: ['project-management', 'collaboration']\n  },\n  {\n    id: 'wrike', name: 'Wrike', slug: 'wrike',\n    tagline: 'Versatile work management platform',\n    description: {\n      en: 'Wrike is a versatile work management platform for enterprise teams, offering project planning, collaboration, and real-time reporting.',\n      es: 'Wrike es una plataforma versatil de gestion de trabajo para equipos empresariales.'\n    },\n    website: 'https://wrike.com',\n    pricing: { hasFree: true, startingPrice: 9.8 },\n    rating: 4.0,\n    pros: {\n      en: ['Strong for enterprise', 'Good reporting', 'Proofing features', 'Cross-tagging'],\n      es: ['Fuerte para empresas', 'Buenos reportes', 'Funciones de revision', 'Etiquetado cruzado']\n    },\n    cons: {\n      en: ['Complex interface', 'Expensive', 'Slow performance', 'Steep learning curve'],\n      es: ['Interfaz compleja', 'Costoso', 'Rendimiento lento', 'Curva de aprendizaje pronunciada']\n    },\n    features: { taskManagement: true, timeline: true, kanban: true, calendar: true, docs: false, whiteboard: false, timeTracking: true, reporting: true, automation: true, integrations: 400, api: true, mobile: true, collaboration: true, customFields: true, goals: true, sprints: true },\n    bestFor: { en: 'Enterprise and creative teams needing robust reporting', es: 'Equipos empresariales y creativos que necesitan reportes robustos' },\n    companySize: ['medium', 'enterprise'],\n    categories: ['project-management', 'work-management']\n  },\n  {\n    id: 'smartsheet', name: 'Smartsheet', slug: 'smartsheet',\n    tagline: 'Spreadsheet-like project management',\n    description: {\n      en: 'Smartsheet is a platform for work execution that combines spreadsheet-like interface with project management capabilities.',\n      es: 'Smartsheet es una plataforma de ejecucion de trabajo que combina una interfaz similar a hojas de calculo con capacidades de gestion de proyectos.'\n    },\n    website: 'https://smartsheet.com',\n    pricing: { hasFree: true, startingPrice: 9 },\n    rating: 4.2,\n    pros: {\n      en: ['Familiar spreadsheet interface', 'Strong for PMOs', 'Good automation', 'WorkApps feature'],\n      es: ['Interfaz familiar de hoja de calculo', 'Fuerte para PMOs', 'Buena automatizacion', 'Funcion WorkApps']\n    },\n    cons: {\n      en: ['Dated UI design', 'Limited collaboration', 'No built-in chat', 'Pricing per sheet can add up'],\n      es: ['Diseno de interfaz anticuado', 'Colaboracion limitada', 'Sin chat integrado', 'El precio por hoja puede acumularse']\n    },\n    features: { taskManagement: true, timeline: true, kanban: true, calendar: true, docs: false, whiteboard: false, timeTracking: false, reporting: true, automation: true, integrations: 100, api: true, mobile: true, collaboration: true, customFields: true, goals: false, sprints: false },\n    bestFor: { en: 'PMOs and teams comfortable with spreadsheets', es: 'PMOs y equipos comodos con hojas de calculo' },\n    companySize: ['medium', 'enterprise'],\n    categories: ['project-management', 'work-management']\n  },\n  {\n    id: 'linear', name: 'Linear', slug: 'linear',\n    tagline: 'Streamlined issue tracking for software teams',\n    description: {\n      en: 'Linear is a modern issue tracking and project management tool built for high-performance software teams.',\n      es: 'Linear es una herramienta moderna de seguimiento de incidencias y gestion de proyectos construida para equipos de software de alto rendimiento.'\n    },\n    website: 'https://linear.app',\n    pricing: { hasFree: true, startingPrice: 8 },\n    rating: 4.7,\n    pros: {\n      en: ['Blazing fast UI', 'Beautiful design', 'Keyboard-first workflow', 'Great for dev teams', 'Excellent GitHub integration'],\n      es: ['Interfaz ultrarapida', 'Diseno hermoso', 'Flujo de trabajo centrado en teclado', 'Excelente para equipos de desarrollo', 'Excelente integracion con GitHub']\n    },\n    cons: {\n      en: ['Not ideal for non-dev teams', 'Limited customization', 'No time tracking', 'Young product (fewer integrations)'],\n      es: ['No ideal para equipos no tech', 'Personalizacion limitada', 'Sin seguimiento de tiempo', 'Producto joven (menos integraciones)']\n    },\n    features: { taskManagement: true, timeline: true, kanban: true, calendar: false, docs: true, whiteboard: false, timeTracking: false, reporting: true, automation: true, integrations: 50, api: true, mobile: true, collaboration: true, customFields: true, goals: false, sprints: true },\n    bestFor: { en: 'Modern software engineering teams wanting speed', es: 'Equipos modernos de ingenieria de software que quieren velocidad' },\n    companySize: ['small', 'medium'],\n    categories: ['issue-tracking', 'software-development', 'project-management']\n  }\n];\n\n// Get tools relevant to this keyword\nconst relevantSlugs = selection.toolSlugsInvolved || [];\nconst relevantTools = relevantSlugs\n  .map(slug => tools.find(t => t.slug === slug))\n  .filter(Boolean);\n\n// If no specific tools found, use all tools for best-for type\nconst toolsForArticle = relevantTools.length > 0 ? relevantTools : tools;\n\nreturn [{\n  json: {\n    ...selection,\n    tools: toolsForArticle,\n    allTools: tools\n  }\n}];"
+      },
+      "id": "load-tool-data",
+      "name": "Load Tool Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1040, 300],
+      "notes": "Loads the full StackPicker tool database and selects the relevant tools for the article based on the keyword analysis."
+    },
+    {
+      "parameters": {
+        "jsCode": "// Select prompt template based on article type\nconst data = $input.first().json;\n\nif (data.skip) {\n  return [{ json: data }];\n}\n\nconst articleType = data.articleType;\nconst keyword = data.keyword;\nconst tools = data.tools;\n\n// Build tool data summary for the prompt\nconst toolSummaries = tools.map(t => {\n  const featureList = Object.entries(t.features)\n    .filter(([k, v]) => v === true)\n    .map(([k]) => k)\n    .join(', ');\n  return `## ${t.name} (${t.slug})\n- Rating: ${t.rating}/5\n- Starting price: ${t.pricing.hasFree ? 'Free' : '$' + t.pricing.startingPrice + '/user/mo'}\n- Best for: ${t.bestFor.en}\n- Pros: ${t.pros.en.join('; ')}\n- Cons: ${t.cons.en.join('; ')}\n- Key features: ${featureList}\n- Integrations: ${t.features.integrations}+\n- Website: ${t.website}`;\n}).join('\\n\\n');\n\nlet promptTemplate = '';\n\nif (articleType === 'vs') {\n  const toolA = tools[0];\n  const toolB = tools[1];\n  promptTemplate = `You are a senior SaaS analyst writing for StackPicker, an impartial comparison website for project management tools.\n\nWrite a comprehensive, SEO-optimized comparison article for the keyword: \"${keyword}\"\n\nArticle type: Head-to-head comparison (${toolA.name} vs ${toolB.name})\n\n## Tool Data:\n${toolSummaries}\n\n## Requirements:\n1. Write in a professional, helpful tone. Be genuinely impartial - highlight real strengths AND weaknesses of both tools.\n2. Structure the article with these sections:\n   - Quick Verdict (2-3 sentence summary of who should choose which)\n   - Overview of each tool (2-3 paragraphs each)\n   - Feature-by-Feature Comparison (cover: task management, views, automation, integrations, reporting, collaboration, mobile)\n   - Pricing Comparison (detail each tier, highlight value differences)\n   - Pros & Cons of each tool\n   - Who Should Choose ${toolA.name}? (specific use cases, team types)\n   - Who Should Choose ${toolB.name}? (specific use cases, team types)\n   - FAQ section (3-4 common questions with concise answers)\n   - Final Verdict\n3. Use HTML formatting with semantic headings (h2, h3), paragraphs, lists (ul/li), and bold/italic for emphasis.\n4. Include natural keyword usage but never keyword-stuff.\n5. Target 1500-2500 words.\n6. Reference specific pricing numbers, feature counts, and ratings from the tool data.\n7. Do NOT include any Astro frontmatter, imports, or Layout components - output pure HTML content only.\n8. Do NOT include the page title as an h1 - the Astro template adds that.\n9. Make the content genuinely useful for someone deciding between these two tools in 2026.`;\n\n} else if (articleType === 'alternatives') {\n  const mainTool = tools[0];\n  promptTemplate = `You are a senior SaaS analyst writing for StackPicker, an impartial comparison website for project management tools.\n\nWrite a comprehensive, SEO-optimized alternatives article for the keyword: \"${keyword}\"\n\nArticle type: Alternatives to ${mainTool.name}\n\n## All Available Tools:\n${toolSummaries}\n\n## Requirements:\n1. Write in a professional, helpful tone. Acknowledge the strengths of ${mainTool.name} while explaining why someone might look for alternatives.\n2. Structure the article with these sections:\n   - Why Look for ${mainTool.name} Alternatives? (address common pain points from the cons list)\n   - Quick Comparison Table summary (mention you'll compare pricing, features, best-for)\n   - For each alternative tool (ranked by relevance, not alphabetically):\n     - Brief overview (2-3 sentences)\n     - Key advantages over ${mainTool.name}\n     - Key disadvantages compared to ${mainTool.name}\n     - Best for (specific user/team type)\n     - Pricing highlight\n   - How to Choose the Right Alternative (decision framework)\n   - FAQ section (3-4 common questions)\n3. Use HTML formatting with semantic headings (h2, h3), paragraphs, lists (ul/li), and bold/italic for emphasis.\n4. Include natural keyword usage but never keyword-stuff.\n5. Target 1500-2500 words.\n6. Reference specific pricing numbers, feature counts, and ratings from the tool data.\n7. Do NOT include any Astro frontmatter, imports, or Layout components - output pure HTML content only.\n8. Do NOT include the page title as an h1 - the Astro template adds that.\n9. Rank alternatives by genuine relevance to people leaving ${mainTool.name}, not alphabetically.`;\n\n} else {\n  // best-for article\n  promptTemplate = `You are a senior SaaS analyst writing for StackPicker, an impartial comparison website for project management tools.\n\nWrite a comprehensive, SEO-optimized \"best for\" article for the keyword: \"${keyword}\"\n\nArticle type: Best project management tools for a specific use case\n\n## All Available Tools:\n${toolSummaries}\n\n## Requirements:\n1. Write in a professional, helpful tone. Be genuinely useful for the target audience.\n2. Structure the article with these sections:\n   - Introduction: What to look for in PM tools for this use case (key criteria)\n   - Our Selection Methodology (brief, 2-3 sentences)\n   - For each recommended tool (ranked #1 to #5):\n     - Why it ranks here for this use case\n     - Key features that matter for this use case\n     - Pricing overview\n     - Who within this use case should choose it\n   - Comparison Table summary\n   - How to Choose (decision framework based on team size, budget, needs)\n   - FAQ section (3-4 common questions)\n3. Use HTML formatting with semantic headings (h2, h3), paragraphs, lists (ul/li), and bold/italic for emphasis.\n4. Include natural keyword usage but never keyword-stuff.\n5. Target 1500-2500 words.\n6. Reference specific pricing numbers, feature counts, and ratings from the tool data.\n7. Do NOT include any Astro frontmatter, imports, or Layout components - output pure HTML content only.\n8. Do NOT include the page title as an h1 - the Astro template adds that.\n9. Rank tools by genuine relevance to this specific use case.`;\n}\n\nreturn [{\n  json: {\n    ...data,\n    promptEN: promptTemplate,\n    promptES: promptTemplate + '\\n\\n## IMPORTANT LANGUAGE INSTRUCTION:\\nWrite the entire article in Spanish (es). Translate all headings, paragraphs, lists, and content to natural, professional Spanish. Use the Spanish descriptions, pros, and cons from the tool data where available. Do NOT write in English.'\n  }\n}];"
+      },
+      "id": "read-prompt-template",
+      "name": "Read Prompt Template",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1300, 300],
+      "notes": "Selects and builds the appropriate Claude prompt template based on article type: vs-article, alternatives-article, or best-for-article."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "{{$credentials.anthropicApi.apiKey}}"
+            },
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'claude-sonnet-4-5-20250929', max_tokens: 4000, messages: [{ role: 'user', content: $json.promptEN }] }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "claude-generate-en",
+      "name": "Claude API: Generate EN Article",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1560, 180],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "anthropic-api-cred",
+          "name": "Anthropic API Key"
+        }
+      },
+      "notes": "Generates the English version of the article using Claude claude-sonnet-4-5-20250929. Sends the full prompt with tool data and instructions."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "{{$credentials.anthropicApi.apiKey}}"
+            },
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'claude-sonnet-4-5-20250929', max_tokens: 4000, messages: [{ role: 'user', content: $json.promptES }] }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "claude-generate-es",
+      "name": "Claude API: Generate ES Article",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1560, 420],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "anthropic-api-cred",
+          "name": "Anthropic API Key"
+        }
+      },
+      "notes": "Generates the Spanish version of the article using Claude claude-sonnet-4-5-20250929. Same prompt structure but instructs Spanish output."
+    },
+    {
+      "parameters": {
+        "jsCode": "// Create full Astro page content for both EN and ES\n// Input: merged data from both Claude API responses + original selection data\nconst items = $input.all();\n\n// Reconstruct data from the pipeline\n// The Read Prompt Template node's data is available through the items\nconst pipelineData = items[0].json;\n\n// Get Claude responses - EN is from first HTTP node, ES from second\nconst enResponse = items[0].json;\nconst esResponse = items[1] ? items[1].json : items[0].json;\n\n// Extract article content from Claude responses\nconst enContent = (enResponse.content && enResponse.content[0] && enResponse.content[0].text) || enResponse.text || '';\nconst esContent = (esResponse.content && esResponse.content[0] && esResponse.content[0].text) || esResponse.text || '';\n\n// We need the selection data passed through - access via $('Read Prompt Template').first().json\nconst selection = $('Read Prompt Template').first().json;\nconst articleType = selection.articleType;\nconst keyword = selection.keyword;\nconst enSlugPath = selection.enSlugPath;\nconst esSlugPath = selection.esSlugPath;\nconst toolSlugs = selection.toolSlugsInvolved;\n\n// Generate the Astro page based on article type\nlet enAstroPage = '';\nlet esAstroPage = '';\nconst today = new Date().toISOString().split('T')[0];\n\nif (articleType === 'vs') {\n  const slugA = toolSlugs[0];\n  const slugB = toolSlugs[1];\n  const vsSlug = `${slugA}-vs-${slugB}`;\n\n  enAstroPage = `---\nimport Layout from '../../../layouts/Layout.astro';\nimport { getToolBySlug } from '../../../data/tools';\nimport { getAffiliateUrl, getAffiliateLinkRel } from '../../../utils/affiliate';\n\nconst toolA = getToolBySlug('${slugA}')!;\nconst toolB = getToolBySlug('${slugB}')!;\n\nconst title = '${keyword.replace(/'/g, \"\\\\'\")}: Detailed Comparison (2026) | StackPicker';\nconst description = 'Compare ${slugA} vs ${slugB}: pricing, features, pros & cons. Find the best project management tool for your team in 2026.';\n---\n\n<Layout title={title} description={description}>\n  <section class=\"bg-white border-b border-surface-200 pt-6 pb-10\">\n    <div class=\"max-w-4xl mx-auto px-4\">\n      <nav class=\"flex items-center gap-1.5 text-xs text-surface-400 mb-6\">\n        <a href=\"/en\" class=\"hover:text-surface-600 transition-colors\">Home</a>\n        <span>/</span>\n        <a href=\"/en/vs\" class=\"hover:text-surface-600 transition-colors\">Comparisons</a>\n        <span>/</span>\n        <span class=\"text-surface-600\">${keyword}</span>\n      </nav>\n      <span class=\"text-xs font-medium text-primary-600 bg-primary-50 px-2.5 py-1 rounded-full\">Updated ${today}</span>\n      <h1 class=\"text-3xl md:text-4xl font-extrabold text-surface-900 mt-3 mb-4\">${keyword}</h1>\n    </div>\n  </section>\n  <article class=\"py-10\">\n    <div class=\"max-w-4xl mx-auto px-4 prose prose-surface\">\n      ${enContent.replace(/`/g, '\\\\`').replace(/\\$/g, '\\\\$')}\n    </div>\n  </article>\n  <div class=\"max-w-4xl mx-auto px-4 pb-10\">\n    <p class=\"text-xs text-surface-400 text-center\">\n      Some links on this page are affiliate links. We may earn a commission at no extra cost to you.\n    </p>\n  </div>\n</Layout>\n`;\n\n  esAstroPage = `---\nimport Layout from '../../../layouts/Layout.astro';\nimport { getToolBySlug } from '../../../data/tools';\nimport { getAffiliateUrl, getAffiliateLinkRel } from '../../../utils/affiliate';\n\nconst toolA = getToolBySlug('${slugA}')!;\nconst toolB = getToolBySlug('${slugB}')!;\n\nconst title = '${keyword.replace(/'/g, \"\\\\'\")}: Comparacion Detallada (2026) | StackPicker';\nconst description = 'Compara ${slugA} vs ${slugB}: precios, funciones, pros y contras. Encuentra la mejor herramienta de gestion de proyectos para tu equipo en 2026.';\n---\n\n<Layout title={title} description={description}>\n  <section class=\"bg-white border-b border-surface-200 pt-6 pb-10\">\n    <div class=\"max-w-4xl mx-auto px-4\">\n      <nav class=\"flex items-center gap-1.5 text-xs text-surface-400 mb-6\">\n        <a href=\"/es\" class=\"hover:text-surface-600 transition-colors\">Inicio</a>\n        <span>/</span>\n        <a href=\"/es/vs\" class=\"hover:text-surface-600 transition-colors\">Comparaciones</a>\n        <span>/</span>\n        <span class=\"text-surface-600\">${keyword}</span>\n      </nav>\n      <span class=\"text-xs font-medium text-primary-600 bg-primary-50 px-2.5 py-1 rounded-full\">Actualizado ${today}</span>\n      <h1 class=\"text-3xl md:text-4xl font-extrabold text-surface-900 mt-3 mb-4\">${keyword}</h1>\n    </div>\n  </section>\n  <article class=\"py-10\">\n    <div class=\"max-w-4xl mx-auto px-4 prose prose-surface\">\n      ${esContent.replace(/`/g, '\\\\`').replace(/\\$/g, '\\\\$')}\n    </div>\n  </article>\n  <div class=\"max-w-4xl mx-auto px-4 pb-10\">\n    <p class=\"text-xs text-surface-400 text-center\">\n      Algunos enlaces en esta pagina son enlaces de afiliados. Podemos ganar una comision sin costo adicional para usted.\n    </p>\n  </div>\n</Layout>\n`;\n\n} else if (articleType === 'alternatives') {\n  const mainSlug = toolSlugs[0];\n\n  enAstroPage = `---\nimport Layout from '../../../layouts/Layout.astro';\nimport { tools, getToolBySlug } from '../../../data/tools';\nimport { getAffiliateUrl, getAffiliateLinkRel } from '../../../utils/affiliate';\n\nconst tool = getToolBySlug('${mainSlug}');\nconst title = 'Best ${mainSlug.charAt(0).toUpperCase() + mainSlug.slice(1)} Alternatives in 2026 | StackPicker';\nconst description = 'Looking for a ${mainSlug} replacement? Compare the best alternatives with pricing, features, pros & cons.';\n---\n\n<Layout title={title} description={description}>\n  <section class=\"bg-white border-b border-surface-200 pt-6 pb-10\">\n    <div class=\"max-w-5xl mx-auto px-4\">\n      <nav class=\"flex items-center gap-1.5 text-xs text-surface-400 mb-6\">\n        <a href=\"/en\" class=\"hover:text-surface-600 transition-colors\">Home</a>\n        <span>/</span>\n        <a href=\"/en/alternatives\" class=\"hover:text-surface-600 transition-colors\">Alternatives</a>\n        <span>/</span>\n        <span class=\"text-surface-600\">${mainSlug}</span>\n      </nav>\n      <span class=\"text-xs font-medium text-primary-600 bg-primary-50 px-2.5 py-1 rounded-full\">Updated ${today}</span>\n      <h1 class=\"text-2xl md:text-3xl font-extrabold text-surface-900 mt-3 mb-4\">\n        Best ${mainSlug.charAt(0).toUpperCase() + mainSlug.slice(1)} Alternatives in 2026\n      </h1>\n    </div>\n  </section>\n  <article class=\"py-10\">\n    <div class=\"max-w-5xl mx-auto px-4 prose prose-surface\">\n      ${enContent.replace(/`/g, '\\\\`').replace(/\\$/g, '\\\\$')}\n    </div>\n  </article>\n  <div class=\"max-w-5xl mx-auto px-4 pb-10\">\n    <p class=\"text-xs text-surface-400 text-center\">\n      Some links on this page are affiliate links. We may earn a commission at no extra cost to you.\n    </p>\n  </div>\n</Layout>\n`;\n\n  esAstroPage = `---\nimport Layout from '../../../layouts/Layout.astro';\nimport { tools, getToolBySlug } from '../../../data/tools';\nimport { getAffiliateUrl, getAffiliateLinkRel } from '../../../utils/affiliate';\n\nconst tool = getToolBySlug('${mainSlug}');\nconst title = 'Mejores Alternativas a ${mainSlug.charAt(0).toUpperCase() + mainSlug.slice(1)} en 2026 | StackPicker';\nconst description = 'Buscando un reemplazo para ${mainSlug}? Compara las mejores alternativas con precios, funciones, pros y contras.';\n---\n\n<Layout title={title} description={description}>\n  <section class=\"bg-white border-b border-surface-200 pt-6 pb-10\">\n    <div class=\"max-w-5xl mx-auto px-4\">\n      <nav class=\"flex items-center gap-1.5 text-xs text-surface-400 mb-6\">\n        <a href=\"/es\" class=\"hover:text-surface-600 transition-colors\">Inicio</a>\n        <span>/</span>\n        <a href=\"/es/alternativas\" class=\"hover:text-surface-600 transition-colors\">Alternativas</a>\n        <span>/</span>\n        <span class=\"text-surface-600\">${mainSlug}</span>\n      </nav>\n      <span class=\"text-xs font-medium text-primary-600 bg-primary-50 px-2.5 py-1 rounded-full\">Actualizado ${today}</span>\n      <h1 class=\"text-2xl md:text-3xl font-extrabold text-surface-900 mt-3 mb-4\">\n        Mejores Alternativas a ${mainSlug.charAt(0).toUpperCase() + mainSlug.slice(1)} en 2026\n      </h1>\n    </div>\n  </section>\n  <article class=\"py-10\">\n    <div class=\"max-w-5xl mx-auto px-4 prose prose-surface\">\n      ${esContent.replace(/`/g, '\\\\`').replace(/\\$/g, '\\\\$')}\n    </div>\n  </article>\n  <div class=\"max-w-5xl mx-auto px-4 pb-10\">\n    <p class=\"text-xs text-surface-400 text-center\">\n      Algunos enlaces en esta pagina son enlaces de afiliados. Podemos ganar una comision sin costo adicional para usted.\n    </p>\n  </div>\n</Layout>\n`;\n\n} else {\n  // best-for\n  const useCaseSlug = enSlugPath.replace('en/best/', '');\n\n  enAstroPage = `---\nimport Layout from '../../../layouts/Layout.astro';\nimport { getToolBySlug } from '../../../data/tools';\nimport { getAffiliateUrl, getAffiliateLinkRel } from '../../../utils/affiliate';\n\nconst title = '${keyword.replace(/'/g, \"\\\\'\")}: Best PM Tools (2026) | StackPicker';\nconst description = '${keyword.replace(/'/g, \"\\\\'\")}: Compare the top project management tools. Features, pricing, and recommendations for 2026.';\n---\n\n<Layout title={title} description={description}>\n  <section class=\"bg-white border-b border-surface-200 pt-6 pb-10\">\n    <div class=\"max-w-5xl mx-auto px-4\">\n      <nav class=\"flex items-center gap-1.5 text-xs text-surface-400 mb-6\">\n        <a href=\"/en\" class=\"hover:text-surface-600 transition-colors\">Home</a>\n        <span>/</span>\n        <a href=\"/en/best\" class=\"hover:text-surface-600 transition-colors\">Best For</a>\n        <span>/</span>\n        <span class=\"text-surface-600\">${keyword}</span>\n      </nav>\n      <span class=\"text-xs font-medium text-primary-600 bg-primary-50 px-2.5 py-1 rounded-full\">Updated ${today}</span>\n      <h1 class=\"text-2xl md:text-3xl font-extrabold text-surface-900 mt-3 mb-4\">${keyword}</h1>\n    </div>\n  </section>\n  <article class=\"py-10\">\n    <div class=\"max-w-5xl mx-auto px-4 prose prose-surface\">\n      ${enContent.replace(/`/g, '\\\\`').replace(/\\$/g, '\\\\$')}\n    </div>\n  </article>\n  <div class=\"max-w-5xl mx-auto px-4 pb-10\">\n    <p class=\"text-xs text-surface-400 text-center\">\n      Some links on this page are affiliate links. We may earn a commission at no extra cost to you.\n    </p>\n  </div>\n</Layout>\n`;\n\n  esAstroPage = `---\nimport Layout from '../../../layouts/Layout.astro';\nimport { getToolBySlug } from '../../../data/tools';\nimport { getAffiliateUrl, getAffiliateLinkRel } from '../../../utils/affiliate';\n\nconst title = '${keyword.replace(/'/g, \"\\\\'\")}: Mejores Herramientas PM (2026) | StackPicker';\nconst description = '${keyword.replace(/'/g, \"\\\\'\")}: Compara las mejores herramientas de gestion de proyectos. Funciones, precios y recomendaciones para 2026.';\n---\n\n<Layout title={title} description={description}>\n  <section class=\"bg-white border-b border-surface-200 pt-6 pb-10\">\n    <div class=\"max-w-5xl mx-auto px-4\">\n      <nav class=\"flex items-center gap-1.5 text-xs text-surface-400 mb-6\">\n        <a href=\"/es\" class=\"hover:text-surface-600 transition-colors\">Inicio</a>\n        <span>/</span>\n        <a href=\"/es/mejor\" class=\"hover:text-surface-600 transition-colors\">Mejor Para</a>\n        <span>/</span>\n        <span class=\"text-surface-600\">${keyword}</span>\n      </nav>\n      <span class=\"text-xs font-medium text-primary-600 bg-primary-50 px-2.5 py-1 rounded-full\">Actualizado ${today}</span>\n      <h1 class=\"text-2xl md:text-3xl font-extrabold text-surface-900 mt-3 mb-4\">${keyword}</h1>\n    </div>\n  </section>\n  <article class=\"py-10\">\n    <div class=\"max-w-5xl mx-auto px-4 prose prose-surface\">\n      ${esContent.replace(/`/g, '\\\\`').replace(/\\$/g, '\\\\$')}\n    </div>\n  </article>\n  <div class=\"max-w-5xl mx-auto px-4 pb-10\">\n    <p class=\"text-xs text-surface-400 text-center\">\n      Algunos enlaces en esta pagina son enlaces de afiliados. Podemos ganar una comision sin costo adicional para usted.\n    </p>\n  </div>\n</Layout>\n`;\n}\n\nreturn [{\n  json: {\n    keyword: selection.keyword,\n    articleType: selection.articleType,\n    volume: selection.volume,\n    kd: selection.kd,\n    enSlugPath: selection.enSlugPath,\n    esSlugPath: selection.esSlugPath,\n    enFileName: selection.enFileName,\n    esFileName: selection.esFileName,\n    enAstroContent: enAstroPage,\n    esAstroContent: esAstroPage,\n    enContentLength: enContent.length,\n    esContentLength: esContent.length\n  }\n}];"
+      },
+      "id": "create-astro-pages",
+      "name": "Create Astro Pages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1820, 300],
+      "notes": "Generates complete .astro file content for both EN and ES. Wraps Claude's HTML output in the StackPicker Layout with proper frontmatter, breadcrumbs, and affiliate disclosure."
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://api.github.com/repos/{{$credentials.githubApi.owner}}/{{$credentials.githubApi.repo}}/contents/{{ $json.enFileName }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "token {{$credentials.githubApi.token}}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/vnd.github.v3+json"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ message: `feat: add auto-generated article - ${$json.keyword} (EN)`, content: Buffer.from($json.enAstroContent).toString('base64'), branch: 'main' }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "github-push-en",
+      "name": "GitHub API: Push EN Page",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2080, 180],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "github-api-cred",
+          "name": "GitHub API Token"
+        }
+      },
+      "notes": "Creates the English .astro page file in the GitHub repository via the Contents API."
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://api.github.com/repos/{{$credentials.githubApi.owner}}/{{$credentials.githubApi.repo}}/contents/{{ $json.esFileName }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "token {{$credentials.githubApi.token}}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/vnd.github.v3+json"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ message: `feat: add auto-generated article - ${$json.keyword} (ES)`, content: Buffer.from($json.esAstroContent).toString('base64'), branch: 'main' }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "github-push-es",
+      "name": "GitHub API: Push ES Page",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2080, 420],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "github-api-cred",
+          "name": "GitHub API Token"
+        }
+      },
+      "notes": "Creates the Spanish .astro page file in the GitHub repository via the Contents API."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$credentials.webhookUrl.url}}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event: 'article_generated', timestamp: new Date().toISOString(), data: { keyword: $json.keyword, articleType: $json.articleType, volume: $json.volume, keywordDifficulty: $json.kd, enPath: $json.enSlugPath, esPath: $json.esSlugPath, enContentLength: $json.enContentLength, esContentLength: $json.esContentLength, enUrl: 'https://stackpicker.com/' + $json.enSlugPath, esUrl: 'https://stackpicker.com/' + $json.esSlugPath, source: 'n8n-auto-article-generation' } }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 10000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": true,
+              "maxRedirects": 3
+            }
+          }
+        }
+      },
+      "id": "send-notification",
+      "name": "Send Notification",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2340, 300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "webhook-cred",
+          "name": "Notification Webhook"
+        }
+      },
+      "notes": "Sends a notification webhook with article details: keyword, article type, search volume, generated URLs, and content lengths."
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Ahrefs API: Get Keywords",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ahrefs API: Get Keywords": {
+      "main": [
+        [
+          {
+            "node": "Filter Keywords",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Keywords": {
+      "main": [
+        [
+          {
+            "node": "Select Best Keyword",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Best Keyword": {
+      "main": [
+        [
+          {
+            "node": "Load Tool Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Tool Data": {
+      "main": [
+        [
+          {
+            "node": "Read Prompt Template",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Prompt Template": {
+      "main": [
+        [
+          {
+            "node": "Claude API: Generate EN Article",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Claude API: Generate ES Article",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude API: Generate EN Article": {
+      "main": [
+        [
+          {
+            "node": "Create Astro Pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude API: Generate ES Article": {
+      "main": [
+        [
+          {
+            "node": "Create Astro Pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Astro Pages": {
+      "main": [
+        [
+          {
+            "node": "GitHub API: Push EN Page",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "GitHub API: Push ES Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitHub API: Push EN Page": {
+      "main": [
+        [
+          {
+            "node": "Send Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitHub API: Push ES Page": {
+      "main": [
+        [
+          {
+            "node": "Send Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": ""
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "name": "stackpicker"
+    },
+    {
+      "name": "content"
+    }
+  ],
+  "triggerCount": 1,
+  "updatedAt": "2026-02-11T00:00:00.000Z",
+  "versionId": "1",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "stackpicker-auto-articles"
+  }
+}

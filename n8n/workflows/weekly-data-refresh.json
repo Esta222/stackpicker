@@ -1,0 +1,367 @@
+{
+  "name": "StackPicker: Weekly Data Refresh",
+  "nodes": [
+    {
+      "id": "schedule-trigger",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 300],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "set-tools-list",
+      "name": "Set Tools List",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [250, 300],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const tools = [\n  { id: 'asana', name: 'Asana', pricingUrl: 'https://asana.com/pricing' },\n  { id: 'monday', name: 'Monday.com', pricingUrl: 'https://monday.com/pricing' },\n  { id: 'clickup', name: 'ClickUp', pricingUrl: 'https://clickup.com/pricing' },\n  { id: 'notion', name: 'Notion', pricingUrl: 'https://notion.so/pricing' },\n  { id: 'trello', name: 'Trello', pricingUrl: 'https://trello.com/pricing' },\n  { id: 'jira', name: 'Jira', pricingUrl: 'https://www.atlassian.com/software/jira/pricing' },\n  { id: 'basecamp', name: 'Basecamp', pricingUrl: 'https://basecamp.com/pricing' },\n  { id: 'wrike', name: 'Wrike', pricingUrl: 'https://www.wrike.com/price/' },\n  { id: 'smartsheet', name: 'Smartsheet', pricingUrl: 'https://www.smartsheet.com/pricing' },\n  { id: 'linear', name: 'Linear', pricingUrl: 'https://linear.app/pricing' }\n];\n\nreturn tools.map(tool => ({ json: tool }));"
+      }
+    },
+    {
+      "id": "split-in-batches",
+      "name": "Split In Batches",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [500, 300],
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      }
+    },
+    {
+      "id": "http-request-pricing",
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [750, 200],
+      "parameters": {
+        "url": "={{ $json.pricingUrl }}",
+        "method": "GET",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 30000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (compatible; StackPicker/1.0; +https://stackpicker.com)"
+            },
+            {
+              "name": "Accept",
+              "value": "text/html,application/xhtml+xml"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "claude-api",
+      "name": "Claude API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1000, 200],
+      "parameters": {
+        "url": "https://api.anthropic.com/v1/messages",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{$credentials.anthropicApi.apiKey}}"
+            },
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-sonnet-4-5-20250929\",\n  \"max_tokens\": 4096,\n  \"system\": \"You are a SaaS pricing analyst for StackPicker.com. Analyze the scraped pricing page content for a project management tool and extract structured data.\\n\\nReturn ONLY valid JSON matching this schema:\\n{\\n  \\\"toolId\\\": \\\"string\\\",\\n  \\\"hasFree\\\": true/false,\\n  \\\"startingPrice\\\": number,\\n  \\\"tiers\\\": [\\n    {\\n      \\\"name\\\": \\\"string\\\",\\n      \\\"price\\\": number | \\\"custom\\\",\\n      \\\"period\\\": \\\"month\\\",\\n      \\\"perUser\\\": true/false,\\n      \\\"features\\\": [\\\"string\\\"]\\n    }\\n  ],\\n  \\\"changes\\\": [\\n    {\\n      \\\"type\\\": \\\"price_increase\\\" | \\\"price_decrease\\\" | \\\"new_tier\\\" | \\\"removed_tier\\\" | \\\"feature_change\\\",\\n      \\\"description\\\": \\\"string\\\",\\n      \\\"oldValue\\\": \\\"string\\\",\\n      \\\"newValue\\\": \\\"string\\\"\\n    }\\n  ],\\n  \\\"lastChecked\\\": \\\"YYYY-MM-DD\\\"\\n}\\n\\nRules:\\n- Prices should be monthly amounts (convert annual if needed by dividing by 12)\\n- If pricing shows \\\"per user/month\\\", set perUser to true\\n- \\\"custom\\\" or \\\"Contact Sales\\\" pricing = \\\"custom\\\"\\n- Include the top 4 features per tier\\n- Compare against the previous data provided and list all changes\\n- If no changes detected, return an empty changes array\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Analyze the pricing page for {{ $('Split In Batches').item.json.name }} (ID: {{ $('Split In Batches').item.json.id }}).\\n\\nCurrent pricing data in our database:\\n{{ JSON.stringify($('Split In Batches').item.json.currentPricing || {}) }}\\n\\nScraped pricing page HTML content:\\n{{ $json.data ? $json.data.substring(0, 50000) : '' }}\"\n    }\n  ]\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 60000
+        }
+      }
+    },
+    {
+      "id": "compare-prices",
+      "name": "Compare Prices",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1250, 200],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Extract the Claude API response content\nconst claudeResponse = $input.item.json;\nconst toolMeta = $('Split In Batches').item.json;\n\nlet extractedPricing;\ntry {\n  // Claude API returns { content: [{ type: 'text', text: '...' }] }\n  const responseText = claudeResponse.content?.[0]?.text || '';\n  extractedPricing = JSON.parse(responseText);\n} catch (err) {\n  return {\n    json: {\n      toolId: toolMeta.id,\n      toolName: toolMeta.name,\n      hasChanges: false,\n      error: `Failed to parse Claude response: ${err.message}`,\n      extractedPricing: null,\n      changes: []\n    }\n  };\n}\n\n// Detect whether changes were found\nconst changes = extractedPricing.changes || [];\nconst hasChanges = changes.length > 0;\n\nreturn {\n  json: {\n    toolId: toolMeta.id,\n    toolName: toolMeta.name,\n    pricingUrl: toolMeta.pricingUrl,\n    hasChanges,\n    changes,\n    extractedPricing: {\n      hasFree: extractedPricing.hasFree,\n      startingPrice: extractedPricing.startingPrice,\n      tiers: extractedPricing.tiers || []\n    },\n    lastChecked: extractedPricing.lastChecked || new Date().toISOString().split('T')[0]\n  }\n};"
+      }
+    },
+    {
+      "id": "if-changes-detected",
+      "name": "IF",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1500, 200],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "condition-changes",
+              "leftValue": "={{ $json.hasChanges }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "update-tools-ts",
+      "name": "Update tools.ts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1750, 100],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Generate the updated pricing TypeScript for this tool\nconst data = $input.item.json;\nconst pricing = data.extractedPricing;\n\nif (!pricing || !pricing.tiers) {\n  return { json: { ...data, updatePayload: null, error: 'No pricing data to update' } };\n}\n\n// Format tiers as TypeScript\nconst tiersTs = pricing.tiers.map(tier => {\n  const price = tier.price === 'custom' ? \"'custom'\" : tier.price;\n  const features = tier.features.map(f => `'${f.replace(/'/g, \"\\\\'\")}'`).join(', ');\n  return `        { name: '${tier.name}', price: ${price}, period: '${tier.period}', perUser: ${tier.perUser}, features: [${features}] }`;\n}).join(',\\n');\n\nconst pricingBlock = `    pricing: {\n      hasFree: ${pricing.hasFree},\n      startingPrice: ${pricing.startingPrice},\n      tiers: [\n${tiersTs},\n      ],\n    },`;\n\n// Build a change summary for the commit message\nconst changeSummary = data.changes.map(c => `- ${c.type}: ${c.description}`).join('\\n');\n\nreturn {\n  json: {\n    ...data,\n    pricingBlock,\n    changeSummary,\n    commitMessage: `chore(data): update ${data.toolName} pricing\\n\\n${changeSummary}\\n\\nAuto-updated by StackPicker weekly refresh workflow`,\n    lastUpdated: data.lastChecked\n  }\n};"
+      }
+    },
+    {
+      "id": "github-api",
+      "name": "GitHub API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2000, 100],
+      "parameters": {
+        "url": "https://api.github.com/repos/OWNER/REPO/contents/src/data/tools.ts",
+        "method": "PUT",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$credentials.githubApi.accessToken}}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/vnd.github.v3+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"message\": \"{{ $json.commitMessage }}\",\n  \"content\": \"{{ Buffer.from($json.pricingBlock).toString('base64') }}\",\n  \"sha\": \"{{ $json.fileSha || '' }}\",\n  \"branch\": \"main\"\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "id": "send-notification",
+      "name": "Send Notification",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2250, 100],
+      "parameters": {
+        "url": "https://your-webhook-url.example.com/notify",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"workflow\": \"StackPicker: Weekly Data Refresh\",\n  \"timestamp\": \"{{ new Date().toISOString() }}\",\n  \"tool\": \"{{ $json.toolName }}\",\n  \"toolId\": \"{{ $json.toolId }}\",\n  \"changesDetected\": {{ $json.hasChanges }},\n  \"changes\": {{ JSON.stringify($json.changes) }},\n  \"summary\": \"Pricing updated for {{ $json.toolName }}: {{ $json.changes.length }} change(s) detected.\",\n  \"commitMessage\": \"{{ $json.commitMessage }}\"\n}",
+        "options": {
+          "timeout": 15000
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Tools List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Tools List": {
+      "main": [
+        [
+          {
+            "node": "Split In Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split In Batches": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Claude API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude API": {
+      "main": [
+        [
+          {
+            "node": "Compare Prices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare Prices": {
+      "main": [
+        [
+          {
+            "node": "IF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF": {
+      "main": [
+        [
+          {
+            "node": "Update tools.ts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Split In Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update tools.ts": {
+      "main": [
+        [
+          {
+            "node": "GitHub API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitHub API": {
+      "main": [
+        [
+          {
+            "node": "Send Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Notification": {
+      "main": [
+        [
+          {
+            "node": "Split In Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "name": "stackpicker"
+    },
+    {
+      "name": "automation"
+    }
+  ],
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": ""
+  }
+}
