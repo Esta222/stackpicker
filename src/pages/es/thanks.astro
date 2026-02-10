@@ -1,0 +1,93 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { useTranslations } from '../../utils/i18n';
+
+const t = useTranslations('es');
+
+const title = `${t('thanks.title')} | StackPicker`;
+const description = t('thanks.subtitle');
+---
+
+<Layout title={title} description={description}>
+  <!-- Breadcrumbs -->
+  <div class="border-b border-surface-100 bg-white">
+    <div class="max-w-2xl mx-auto px-4 py-3">
+      <nav class="flex items-center gap-2 text-sm text-surface-400">
+        <a href="/es" class="hover:text-primary-600 transition-colors">Inicio</a>
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        <span class="text-surface-700 font-medium">Gracias</span>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Thank You Section -->
+  <section class="bg-white border-b border-surface-200 py-16 lg:py-20">
+    <div class="max-w-2xl mx-auto px-4 text-center">
+      <!-- Checkmark Icon -->
+      <div class="inline-flex items-center justify-center w-20 h-20 bg-primary-50 rounded-full mb-8">
+        <svg class="w-10 h-10 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+        </svg>
+      </div>
+
+      <h1 class="text-3xl md:text-4xl font-extrabold text-surface-900 leading-tight mb-4">
+        {t('thanks.title')}
+      </h1>
+      <p class="text-lg text-surface-500 max-w-xl mx-auto mb-8">
+        {t('thanks.subtitle')}
+      </p>
+
+      <a
+        href="/es"
+        class="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold px-7 py-3.5 rounded-xl transition-colors"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+        {t('thanks.back')}
+      </a>
+    </div>
+  </section>
+
+  <!-- Explore Section -->
+  <section class="py-14 lg:py-16">
+    <div class="max-w-2xl mx-auto px-4">
+      <h2 class="text-xl font-bold text-surface-900 text-center mb-8">
+        {t('thanks.explore')}
+      </h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <!-- Comparar Herramientas -->
+        <a href="/es/vs" class="group bg-white rounded-xl border border-surface-200 p-5 hover:border-primary-300 hover:shadow-md transition-all text-center">
+          <div class="inline-flex items-center justify-center w-12 h-12 bg-surface-50 rounded-xl mb-3">
+            <svg class="w-6 h-6 text-surface-600 group-hover:text-primary-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+            </svg>
+          </div>
+          <h3 class="font-semibold text-surface-800 group-hover:text-primary-600 transition-colors mb-1">Comparar Herramientas</h3>
+          <p class="text-xs text-surface-400">Comparaciones lado a lado</p>
+        </a>
+
+        <!-- Buscar Alternativas -->
+        <a href="/es/alternativas" class="group bg-white rounded-xl border border-surface-200 p-5 hover:border-primary-300 hover:shadow-md transition-all text-center">
+          <div class="inline-flex items-center justify-center w-12 h-12 bg-surface-50 rounded-xl mb-3">
+            <svg class="w-6 h-6 text-surface-600 group-hover:text-primary-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+            </svg>
+          </div>
+          <h3 class="font-semibold text-surface-800 group-hover:text-primary-600 transition-colors mb-1">Buscar Alternativas</h3>
+          <p class="text-xs text-surface-400">Descubre opciones de reemplazo</p>
+        </a>
+
+        <!-- Mejor Para Tu Equipo -->
+        <a href="/es/mejor" class="group bg-white rounded-xl border border-surface-200 p-5 hover:border-primary-300 hover:shadow-md transition-all text-center">
+          <div class="inline-flex items-center justify-center w-12 h-12 bg-surface-50 rounded-xl mb-3">
+            <svg class="w-6 h-6 text-surface-600 group-hover:text-primary-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+            </svg>
+          </div>
+          <h3 class="font-semibold text-surface-800 group-hover:text-primary-600 transition-colors mb-1">Mejor Para Tu Equipo</h3>
+          <p class="text-xs text-surface-400">Las mejores opciones por caso de uso</p>
+        </a>
+      </div>
+    </div>
+  </section>
+</Layout>

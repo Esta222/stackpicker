@@ -1,0 +1,407 @@
+{
+  "name": "StackPicker: Weekly Newsletter",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 10,
+              "triggerAtMinute": 0
+            }
+          ]
+        },
+        "options": {
+          "cronExpression": {
+            "mode": "custom",
+            "expression": "0 10 * * 5"
+          }
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 300],
+      "notes": "Runs every Friday at 10:00 AM UTC"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Compile newsletter data for this week\n// In production, these would come from your CMS, database, or API\nconst now = new Date();\nconst startOfYear = new Date(now.getFullYear(), 0, 1);\nconst daysSinceStart = Math.floor((now - startOfYear) / (1000 * 60 * 60 * 24));\nconst weekNumber = Math.ceil((daysSinceStart + startOfYear.getDay() + 1) / 7);\n\n// Tools in our database with affiliate info\nconst allTools = [\n  { name: 'Asana', slug: 'asana', rating: 4.3, startingPrice: 10.99, hasFree: true, affiliateUrl: 'https://stackpicker.com/go/asana', bestFor: { en: 'Marketing teams and cross-functional projects', es: 'Equipos de marketing y proyectos multifuncionales' } },\n  { name: 'Monday.com', slug: 'monday', rating: 4.4, startingPrice: 9, hasFree: true, affiliateUrl: 'https://stackpicker.com/go/monday', bestFor: { en: 'Teams wanting a highly visual and customizable work OS', es: 'Equipos que quieren un sistema operativo de trabajo visual y personalizable' } },\n  { name: 'ClickUp', slug: 'clickup', rating: 4.2, startingPrice: 7, hasFree: true, affiliateUrl: 'https://stackpicker.com/go/clickup', bestFor: { en: 'Teams wanting maximum features at lowest cost', es: 'Equipos que quieren maximas funciones al menor costo' } },\n  { name: 'Notion', slug: 'notion', rating: 4.5, startingPrice: 8, hasFree: true, affiliateUrl: 'https://stackpicker.com/go/notion', bestFor: { en: 'Teams wanting a flexible, docs-first workspace', es: 'Equipos que quieren un espacio de trabajo flexible centrado en documentos' } },\n  { name: 'Trello', slug: 'trello', rating: 4.4, startingPrice: 5, hasFree: true, affiliateUrl: '', bestFor: { en: 'Small teams wanting simple, visual task management', es: 'Equipos pequenos que quieren gestion de tareas visual y simple' } },\n  { name: 'Jira', slug: 'jira', rating: 4.1, startingPrice: 7.75, hasFree: true, affiliateUrl: 'https://stackpicker.com/go/jira', bestFor: { en: 'Software development and engineering teams', es: 'Equipos de desarrollo de software e ingenieria' } },\n  { name: 'Basecamp', slug: 'basecamp', rating: 4.0, startingPrice: 15, hasFree: false, affiliateUrl: '', bestFor: { en: 'Small to medium teams wanting simplicity', es: 'Equipos pequenos a medianos que quieren simplicidad' } },\n  { name: 'Wrike', slug: 'wrike', rating: 4.0, startingPrice: 9.8, hasFree: true, affiliateUrl: 'https://stackpicker.com/go/wrike', bestFor: { en: 'Enterprise and creative teams needing robust reporting', es: 'Equipos empresariales y creativos que necesitan reportes robustos' } },\n  { name: 'Smartsheet', slug: 'smartsheet', rating: 4.2, startingPrice: 9, hasFree: true, affiliateUrl: '', bestFor: { en: 'PMOs and teams comfortable with spreadsheets', es: 'PMOs y equipos comodos con hojas de calculo' } },\n  { name: 'Linear', slug: 'linear', rating: 4.7, startingPrice: 8, hasFree: true, affiliateUrl: '', bestFor: { en: 'Modern software engineering teams wanting speed', es: 'Equipos modernos de ingenieria de software que quieren velocidad' } }\n];\n\n// Simulated weekly data - in production, fetch from CMS/DB/API\n// Featured comparison rotates weekly based on week number\nconst vsComparisons = [\n  { slugs: 'asana-vs-monday', toolA: 'Asana', toolB: 'Monday.com', enUrl: 'https://stackpicker.com/en/vs/asana-vs-monday', esUrl: 'https://stackpicker.com/es/vs/asana-vs-monday' },\n  { slugs: 'clickup-vs-notion', toolA: 'ClickUp', toolB: 'Notion', enUrl: 'https://stackpicker.com/en/vs/clickup-vs-notion', esUrl: 'https://stackpicker.com/es/vs/clickup-vs-notion' },\n  { slugs: 'trello-vs-jira', toolA: 'Trello', toolB: 'Jira', enUrl: 'https://stackpicker.com/en/vs/trello-vs-jira', esUrl: 'https://stackpicker.com/es/vs/trello-vs-jira' },\n  { slugs: 'monday-vs-clickup', toolA: 'Monday.com', toolB: 'ClickUp', enUrl: 'https://stackpicker.com/en/vs/monday-vs-clickup', esUrl: 'https://stackpicker.com/es/vs/monday-vs-clickup' },\n  { slugs: 'notion-vs-asana', toolA: 'Notion', toolB: 'Asana', enUrl: 'https://stackpicker.com/en/vs/notion-vs-asana', esUrl: 'https://stackpicker.com/es/vs/notion-vs-asana' },\n  { slugs: 'jira-vs-linear', toolA: 'Jira', toolB: 'Linear', enUrl: 'https://stackpicker.com/en/vs/jira-vs-linear', esUrl: 'https://stackpicker.com/es/vs/jira-vs-linear' }\n];\n\nconst featuredIndex = weekNumber % vsComparisons.length;\nconst featuredComparison = vsComparisons[featuredIndex];\n\n// Rotate spotlight tool weekly\nconst spotlightIndex = weekNumber % allTools.length;\nconst spotlightTool = allTools[spotlightIndex];\n\n// Placeholder: new articles published this week\n// In production, query your CMS or check git commits for new .astro pages\nconst newArticles = [\n  {\n    title: { en: `${featuredComparison.toolA} vs ${featuredComparison.toolB}: Complete Comparison ${now.getFullYear()}`, es: `${featuredComparison.toolA} vs ${featuredComparison.toolB}: Comparacion Completa ${now.getFullYear()}` },\n    url: { en: featuredComparison.enUrl, es: featuredComparison.esUrl },\n    type: 'vs'\n  }\n];\n\n// Placeholder: pricing changes detected this week\n// In production, this data comes from the competitor-monitoring workflow\nconst pricingChanges = [];\n\n// Top 5 tools by rating for the newsletter\nconst topTools = [...allTools]\n  .sort((a, b) => b.rating - a.rating)\n  .slice(0, 5)\n  .map(t => ({\n    name: t.name,\n    slug: t.slug,\n    rating: t.rating,\n    startingPrice: t.startingPrice,\n    hasFree: t.hasFree,\n    affiliateUrl: t.affiliateUrl,\n    bestFor: t.bestFor\n  }));\n\nreturn [{\n  json: {\n    weekNumber,\n    year: now.getFullYear(),\n    dateGenerated: now.toISOString(),\n    featuredComparison: {\n      slugs: featuredComparison.slugs,\n      toolA: featuredComparison.toolA,\n      toolB: featuredComparison.toolB,\n      url: { en: featuredComparison.enUrl, es: featuredComparison.esUrl }\n    },\n    newArticles,\n    pricingChanges,\n    topTools,\n    spotlightTool: {\n      name: spotlightTool.name,\n      slug: spotlightTool.slug,\n      rating: spotlightTool.rating,\n      startingPrice: spotlightTool.startingPrice,\n      hasFree: spotlightTool.hasFree,\n      affiliateUrl: spotlightTool.affiliateUrl,\n      bestFor: spotlightTool.bestFor\n    },\n    siteUrl: 'https://stackpicker.com',\n    unsubscribeUrlPlaceholder: '{{unsubscribe_url}}'\n  }\n}];"
+      },
+      "id": "fetch-recent-data",
+      "name": "Fetch Recent Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [280, 300],
+      "notes": "Compiles newsletter data: featured comparison of the week, new articles, pricing changes, top tools, and spotlight tool. In production, replace placeholder data with real CMS/DB/API queries."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "{{$credentials.anthropicApi.apiKey}}"
+            },
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'claude-sonnet-4-5-20250929', max_tokens: 2000, system: 'You are the StackPicker newsletter editor. Write a friendly, informative weekly newsletter about project management tools. Include affiliate CTAs naturally. Format as HTML email with inline styles. Use a clean, modern email design with a white background, readable fonts (Arial/Helvetica), and a blue (#2563EB) accent color for CTAs. All CTA buttons should be styled as inline-block elements with padding, border-radius, and the accent background color.', messages: [{ role: 'user', content: 'Generate an HTML email newsletter for StackPicker Week ' + $json.weekNumber + ' (' + $json.year + '). Here is the data for this week:\\n\\n' + JSON.stringify($json, null, 2) + '\\n\\nCreate the newsletter with these exact sections:\\n\\n1. **Subject Line**: Output the subject line on the very first line, prefixed with \"SUBJECT: \". Make it compelling and under 60 characters.\\n\\n2. **Greeting**: A warm, brief opening. Reference the week number or a timely theme.\\n\\n3. **This Week\\'s Top Comparison**: Feature the comparison \"' + $json.featuredComparison.toolA + ' vs ' + $json.featuredComparison.toolB + '\". Write 2-3 sentences of genuine analysis about when to choose each tool. Link to: ' + $json.featuredComparison.url.en + '\\n\\n4. **Price Alert**: If there are pricing changes in the data, highlight them with before/after prices. If no changes, include a brief note like \"No major pricing changes this week - we\\'re monitoring all 10 tools for you.\"\\n\\n5. **New on StackPicker**: List any new articles with links. If none beyond the featured comparison, mention the featured comparison link.\\n\\n6. **Tool Spotlight**: Highlight \"' + $json.spotlightTool.name + '\" (rated ' + $json.spotlightTool.rating + '/5, starting at $' + $json.spotlightTool.startingPrice + '/mo). Write 2-3 sentences about why it stands out. ' + ($json.spotlightTool.affiliateUrl ? 'Include a CTA button linking to: ' + $json.spotlightTool.affiliateUrl : 'Include a CTA button linking to: ' + $json.siteUrl + '/en/tools/' + $json.spotlightTool.slug) + '\\n\\n7. **Footer**: Include links to the website (' + $json.siteUrl + '), an unsubscribe link using the placeholder ' + $json.unsubscribeUrlPlaceholder + ', and a brief note that this email was sent by StackPicker.\\n\\nIMPORTANT:\\n- Write entirely in English.\\n- Output the subject line first as \"SUBJECT: ...\" on its own line, then a blank line, then the full HTML email body.\\n- Use inline CSS styles on every element (email clients strip <style> blocks).\\n- Keep total length under 1500 words.\\n- Make CTAs feel natural, not pushy.' }] }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "claude-generate-en-newsletter",
+      "name": "Claude API: Generate EN Newsletter",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [560, 160],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "anthropic-api-cred",
+          "name": "Anthropic API Key"
+        }
+      },
+      "notes": "Generates English newsletter HTML using Claude claude-sonnet-4-5-20250929. Sends structured week data and requests an HTML email with subject line, greeting, featured comparison, price alerts, new articles, tool spotlight, and footer."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "{{$credentials.anthropicApi.apiKey}}"
+            },
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'claude-sonnet-4-5-20250929', max_tokens: 2000, system: 'Eres el editor del boletin de StackPicker. Escribe un boletin semanal amigable e informativo sobre herramientas de gestion de proyectos. Incluye CTAs de afiliados de forma natural. Formatea como email HTML con estilos en linea. Usa un diseno de email limpio y moderno con fondo blanco, fuentes legibles (Arial/Helvetica), y un color de acento azul (#2563EB) para los CTAs. Todos los botones CTA deben tener estilos inline-block con padding, border-radius y el color de fondo de acento.', messages: [{ role: 'user', content: 'Genera un boletin HTML por email para StackPicker Semana ' + $json.weekNumber + ' (' + $json.year + '). Aqui estan los datos de esta semana:\\n\\n' + JSON.stringify($json, null, 2) + '\\n\\nCrea el boletin con estas secciones exactas:\\n\\n1. **Linea de Asunto**: Escribe la linea de asunto en la primera linea, con el prefijo \"SUBJECT: \". Hazla atractiva y de menos de 60 caracteres. En espanol.\\n\\n2. **Saludo**: Una apertura calida y breve. Referencia el numero de semana o un tema oportuno.\\n\\n3. **Comparacion Destacada de la Semana**: Presenta la comparacion \"' + $json.featuredComparison.toolA + ' vs ' + $json.featuredComparison.toolB + '\". Escribe 2-3 oraciones de analisis genuino sobre cuando elegir cada herramienta. Enlaza a: ' + $json.featuredComparison.url.es + '\\n\\n4. **Alerta de Precios**: Si hay cambios de precios en los datos, destacalos con precios antes/despues. Si no hay cambios, incluye una nota breve como \"Sin cambios importantes de precios esta semana - estamos monitoreando las 10 herramientas por ti.\"\\n\\n5. **Nuevo en StackPicker**: Lista los articulos nuevos con enlaces. Si no hay mas alla de la comparacion destacada, menciona el enlace de la comparacion destacada.\\n\\n6. **Herramienta Destacada**: Destaca \"' + $json.spotlightTool.name + '\" (calificacion ' + $json.spotlightTool.rating + '/5, desde $' + $json.spotlightTool.startingPrice + '/mes). Escribe 2-3 oraciones sobre por que destaca. ' + ($json.spotlightTool.affiliateUrl ? 'Incluye un boton CTA con enlace a: ' + $json.spotlightTool.affiliateUrl : 'Incluye un boton CTA con enlace a: ' + $json.siteUrl + '/es/herramientas/' + $json.spotlightTool.slug) + '\\n\\n7. **Pie de Pagina**: Incluye enlaces al sitio web (' + $json.siteUrl + '), un enlace de desuscripcion usando el placeholder ' + $json.unsubscribeUrlPlaceholder + ', y una nota breve de que este email fue enviado por StackPicker.\\n\\nIMPORTANTE:\\n- Escribe COMPLETAMENTE en espanol.\\n- Escribe la linea de asunto primero como \"SUBJECT: ...\" en su propia linea, luego una linea en blanco, y luego el cuerpo completo del email HTML.\\n- Usa estilos CSS en linea en cada elemento (los clientes de email eliminan los bloques <style>).\\n- Manten la longitud total bajo 1500 palabras.\\n- Haz que los CTAs se sientan naturales, no agresivos.' }] }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "claude-generate-es-newsletter",
+      "name": "Claude API: Generate ES Newsletter",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [560, 440],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "anthropic-api-cred",
+          "name": "Anthropic API Key"
+        }
+      },
+      "notes": "Generates Spanish newsletter HTML using Claude claude-sonnet-4-5-20250929. Same structure as EN but with full Spanish system prompt and user instructions. Runs in parallel with EN generation."
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse newsletter content from Claude API responses for both EN and ES\n// This node receives data from both Claude API calls via the merge\nconst items = $input.all();\n\nfunction parseNewsletter(claudeResponse) {\n  // Extract text content from Claude's response\n  const content = claudeResponse.content && claudeResponse.content[0] && claudeResponse.content[0].text\n    ? claudeResponse.content[0].text\n    : (typeof claudeResponse === 'string' ? claudeResponse : '');\n\n  if (!content) {\n    return { subject: 'StackPicker Weekly Newsletter', htmlBody: '<p>Error: No content generated.</p>' };\n  }\n\n  // Extract subject line (first line starting with \"SUBJECT: \")\n  const lines = content.split('\\n');\n  let subject = 'StackPicker Weekly Newsletter';\n  let bodyStartIndex = 0;\n\n  for (let i = 0; i < lines.length; i++) {\n    const line = lines[i].trim();\n    if (line.toUpperCase().startsWith('SUBJECT:')) {\n      subject = line.replace(/^SUBJECT:\\s*/i, '').trim();\n      bodyStartIndex = i + 1;\n      // Skip blank lines after subject\n      while (bodyStartIndex < lines.length && lines[bodyStartIndex].trim() === '') {\n        bodyStartIndex++;\n      }\n      break;\n    }\n  }\n\n  // Everything after the subject line is the HTML body\n  let htmlBody = lines.slice(bodyStartIndex).join('\\n').trim();\n\n  // If the body is wrapped in markdown code fences, strip them\n  if (htmlBody.startsWith('```html')) {\n    htmlBody = htmlBody.replace(/^```html\\s*/, '').replace(/\\s*```$/, '');\n  } else if (htmlBody.startsWith('```')) {\n    htmlBody = htmlBody.replace(/^```\\s*/, '').replace(/\\s*```$/, '');\n  }\n\n  return { subject, htmlBody };\n}\n\n// items[0] = EN response, items[1] = ES response\nconst enResponse = items[0] ? items[0].json : {};\nconst esResponse = items[1] ? items[1].json : {};\n\nconst enNewsletter = parseNewsletter(enResponse);\nconst esNewsletter = parseNewsletter(esResponse);\n\nreturn [{\n  json: {\n    en: {\n      subject: enNewsletter.subject,\n      htmlBody: enNewsletter.htmlBody\n    },\n    es: {\n      subject: esNewsletter.subject,\n      htmlBody: esNewsletter.htmlBody\n    },\n    generatedAt: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "parse-newsletter-content",
+      "name": "Parse Newsletter Content",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [860, 300],
+      "notes": "Extracts subject lines and HTML bodies from both EN and ES Claude responses. Handles markdown code fences and various response formats."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.convertkit.com/v3/broadcasts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{$credentials.convertkitApi.apiKey}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ broadcast: { subject: $json.en.subject, content: $json.en.htmlBody, email_layout_template: 'custom', public: true, published_at: new Date().toISOString(), send_at: new Date(Date.now() + 30 * 60 * 1000).toISOString(), subscriber_filter: [{ type: 'tag', id: 'en-subscribers' }] } }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "send-en-newsletter",
+      "name": "Send EN Newsletter",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1140, 160],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "convertkit-api-cred",
+          "name": "ConvertKit API Key"
+        }
+      },
+      "notes": "Sends the English newsletter via ConvertKit Broadcasts API. Targets subscribers tagged 'en-subscribers'. Scheduled to send 30 minutes after generation for final review window."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.convertkit.com/v3/broadcasts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{$credentials.convertkitApi.apiKey}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ broadcast: { subject: $json.es.subject, content: $json.es.htmlBody, email_layout_template: 'custom', public: true, published_at: new Date().toISOString(), send_at: new Date(Date.now() + 30 * 60 * 1000).toISOString(), subscriber_filter: [{ type: 'tag', id: 'es-subscribers' }] } }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "send-es-newsletter",
+      "name": "Send ES Newsletter",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1140, 440],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "convertkit-api-cred",
+          "name": "ConvertKit API Key"
+        }
+      },
+      "notes": "Sends the Spanish newsletter via ConvertKit Broadcasts API. Targets subscribers tagged 'es-subscribers'. Scheduled to send 30 minutes after generation for final review window."
+    },
+    {
+      "parameters": {
+        "jsCode": "// Log results from both send operations and compile metrics\nconst items = $input.all();\n\nconst enResult = items[0] ? items[0].json : {};\nconst esResult = items[1] ? items[1].json : {};\n\nconst enBroadcastId = enResult.broadcast ? enResult.broadcast.id : (enResult.id || 'unknown');\nconst esBroadcastId = esResult.broadcast ? esResult.broadcast.id : (esResult.id || 'unknown');\n\nconst enSuccess = !!(enResult.broadcast || enResult.id);\nconst esSuccess = !!(esResult.broadcast || esResult.id);\n\nconst logEntry = {\n  timestamp: new Date().toISOString(),\n  workflow: 'StackPicker: Weekly Newsletter',\n  results: {\n    en: {\n      success: enSuccess,\n      broadcastId: enBroadcastId,\n      status: enResult.broadcast ? enResult.broadcast.status : (enResult.status || 'unknown'),\n      subject: enResult.broadcast ? enResult.broadcast.subject : 'N/A'\n    },\n    es: {\n      success: esSuccess,\n      broadcastId: esBroadcastId,\n      status: esResult.broadcast ? esResult.broadcast.status : (esResult.status || 'unknown'),\n      subject: esResult.broadcast ? esResult.broadcast.subject : 'N/A'\n    }\n  },\n  summary: {\n    totalSent: (enSuccess ? 1 : 0) + (esSuccess ? 1 : 0),\n    totalFailed: (enSuccess ? 0 : 1) + (esSuccess ? 0 : 1),\n    allSuccess: enSuccess && esSuccess\n  }\n};\n\nconsole.log('Newsletter send results:', JSON.stringify(logEntry, null, 2));\n\nreturn [{ json: logEntry }];"
+      },
+      "id": "log-results",
+      "name": "Log Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1420, 300],
+      "notes": "Logs send results from both EN and ES newsletter dispatches. Compiles success/failure status, broadcast IDs, and summary metrics."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.NOTIFICATION_WEBHOOK_URL || 'https://hooks.slack.com/services/YOUR/WEBHOOK/URL'}}",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: '📬 *StackPicker Weekly Newsletter Sent*\\n\\n' + '• *Week:* ' + ($json.timestamp ? $json.timestamp.split('T')[0] : 'N/A') + '\\n' + '• *EN Newsletter:* ' + ($json.results.en.success ? '✅ Sent' : '❌ Failed') + ' (ID: ' + $json.results.en.broadcastId + ')\\n' + '• *ES Newsletter:* ' + ($json.results.es.success ? '✅ Sent' : '❌ Failed') + ' (ID: ' + $json.results.es.broadcastId + ')\\n' + '• *EN Subject:* ' + $json.results.en.subject + '\\n' + '• *ES Subject:* ' + $json.results.es.subject + '\\n' + '• *Total Sent:* ' + $json.summary.totalSent + '/2\\n' + ($json.summary.allSuccess ? '\\n🎉 All newsletters sent successfully!' : '\\n⚠️ Some newsletters failed - check logs.'), channel: '#stackpicker-notifications' }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 10000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": true,
+              "maxRedirects": 3
+            }
+          }
+        }
+      },
+      "id": "send-notification",
+      "name": "Send Notification",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1680, 300],
+      "notes": "Sends a Slack notification (or other webhook) with newsletter send confirmation, broadcast IDs, subjects, and success/failure status for both EN and ES editions."
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch Recent Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Recent Data": {
+      "main": [
+        [
+          {
+            "node": "Claude API: Generate EN Newsletter",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Claude API: Generate ES Newsletter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude API: Generate EN Newsletter": {
+      "main": [
+        [
+          {
+            "node": "Parse Newsletter Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude API: Generate ES Newsletter": {
+      "main": [
+        [
+          {
+            "node": "Parse Newsletter Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Newsletter Content": {
+      "main": [
+        [
+          {
+            "node": "Send EN Newsletter",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send ES Newsletter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send EN Newsletter": {
+      "main": [
+        [
+          {
+            "node": "Log Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send ES Newsletter": {
+      "main": [
+        [
+          {
+            "node": "Log Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Results": {
+      "main": [
+        [
+          {
+            "node": "Send Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": ""
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "name": "stackpicker"
+    },
+    {
+      "name": "newsletter"
+    }
+  ],
+  "triggerCount": 1,
+  "updatedAt": "2026-02-11T00:00:00.000Z",
+  "versionId": "1",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "stackpicker-weekly-newsletter"
+  }
+}
