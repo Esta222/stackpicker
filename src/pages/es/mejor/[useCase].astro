@@ -5,6 +5,7 @@ import CTAButton from '../../../components/CTAButton.astro';
 import ProsCons from '../../../components/ProsCons.astro';
 import { getToolBySlug } from '../../../data/tools';
 import { useCases, type UseCase } from '../../../data/comparisons';
+import { getAffiliateUrl, getAffiliateLinkRel } from '../../../utils/affiliate';
 
 export function getStaticPaths() {
   return useCases.map((uc) => ({
@@ -117,7 +118,7 @@ const jsonLd = {
               <ProsCons tool={tool} lang="es" />
 
               <div class="flex flex-wrap items-center gap-3 mt-4 pt-4 border-t border-surface-100">
-                <CTAButton tool={tool} lang="es" size="sm" />
+                <CTAButton tool={tool} lang="es" size="sm" page={'best-' + useCase.slug} position="ranked-card" />
                 <a href={`/es/alternativas/${tool.slug}`} class="text-sm text-primary-600 hover:text-primary-700 font-medium">
                   Ver alternativas &rarr;
                 </a>

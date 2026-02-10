@@ -75,7 +75,7 @@ export const tools: Tool[] = [
     },
     logo: '/images/logos/asana.svg',
     website: 'https://asana.com',
-    affiliateUrl: '', // Apply via Impact dashboard
+    affiliateUrl: '', // TODO: Apply at https://app.impact.com → Search "Asana"
     affiliateNetwork: 'impact',
     commission: '10-20% first annual sale',
     pricing: {
@@ -136,7 +136,7 @@ export const tools: Tool[] = [
     },
     logo: '/images/logos/monday.svg',
     website: 'https://monday.com',
-    affiliateUrl: '', // https://monday.com/affiliate-program
+    affiliateUrl: '', // TODO: Apply at https://monday.com/partnership/affiliate
     affiliateNetwork: 'partnerstack',
     commission: 'Up to 100% first year (tiered)',
     pricing: {
@@ -198,7 +198,7 @@ export const tools: Tool[] = [
     },
     logo: '/images/logos/clickup.svg',
     website: 'https://clickup.com',
-    affiliateUrl: '', // https://clickup.com/partners/affiliates
+    affiliateUrl: '', // TODO: Apply at https://clickup.com/partners/affiliates
     affiliateNetwork: 'partnerstack',
     commission: '$25/signup + 20% first year',
     pricing: {
@@ -259,7 +259,7 @@ export const tools: Tool[] = [
     },
     logo: '/images/logos/notion.svg',
     website: 'https://notion.so',
-    affiliateUrl: '', // https://www.notion.com/affiliates
+    affiliateUrl: '', // TODO: Apply at https://www.notion.so/affiliates
     affiliateNetwork: 'partnerstack',
     commission: '50% first year',
     pricing: {
@@ -381,7 +381,7 @@ export const tools: Tool[] = [
     },
     logo: '/images/logos/jira.svg',
     website: 'https://atlassian.com/software/jira',
-    affiliateUrl: '', // https://www.flexoffers.com/affiliate-programs/atlassian-affiliate-program/
+    affiliateUrl: '', // TODO: Apply at https://www.flexoffers.com → Search "Atlassian"
     affiliateNetwork: 'flexoffers',
     commission: '$5-$30 per signup',
     pricing: {
@@ -501,7 +501,7 @@ export const tools: Tool[] = [
     },
     logo: '/images/logos/wrike.svg',
     website: 'https://wrike.com',
-    affiliateUrl: '', // https://www.wrike.com/affiliates/
+    affiliateUrl: '', // TODO: Apply at https://www.wrike.com/partners/affiliates/
     affiliateNetwork: 'partnerstack',
     commission: '$100-$300 per sale',
     pricing: {

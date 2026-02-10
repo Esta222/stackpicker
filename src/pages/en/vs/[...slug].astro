@@ -7,6 +7,7 @@ import FeatureComparison from '../../../components/FeatureComparison.astro';
 import ProsCons from '../../../components/ProsCons.astro';
 import { tools, getToolBySlug } from '../../../data/tools';
 import { comparisons, getComparison } from '../../../data/comparisons';
+import { getAffiliateUrl, getAffiliateLinkRel } from '../../../utils/affiliate';
 
 export function getStaticPaths() {
   return comparisons.map((c) => ({
@@ -140,9 +141,10 @@ const relatedComparisons = comparisons
       <div class="flex flex-col sm:flex-row gap-3 mt-6">
         {[toolA, toolB].map((tool) => (
           <a
-            href={tool.affiliateUrl || tool.website}
+            href={getAffiliateUrl(tool, 'vs-' + toolA.slug + '-vs-' + toolB.slug, 'verdict')}
             target="_blank"
-            rel="noopener sponsored"
+            rel={getAffiliateLinkRel(tool)}
+            data-affiliate={tool.id}
             class="flex-1 inline-flex items-center justify-center gap-2 bg-surface-900 hover:bg-surface-800 text-white font-semibold px-5 py-3 rounded-xl text-sm transition-colors"
           >
             Try {tool.name} Free
@@ -212,7 +214,7 @@ const relatedComparisons = comparisons
                 : <span class="text-xs text-surface-400">From ${tool.pricing.startingPrice}/mo</span>
               }
             </div>
-            <CTAButton tool={tool} lang="en" size="sm" />
+            <CTAButton tool={tool} lang="en" size="sm" page={toolA.slug + '-vs-' + toolB.slug} position="ready-to-try" />
           </div>
         ))}
       </div>

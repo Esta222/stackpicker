@@ -54,6 +54,16 @@ const currentPath = canonicalPath || Astro.url.pathname;
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Google Analytics 4 -->
+    <!-- Replace G-XXXXXXXXXX with your GA4 Measurement ID -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-XXXXXXXXXX');
+    </script>
   </head>
   <body class="bg-surface-50 text-surface-900 font-sans antialiased">
     <!-- Navigation -->
@@ -125,6 +135,7 @@ const currentPath = canonicalPath || Astro.url.pathname;
     </nav>
 
     <script>
+      // Mobile menu toggle
       const btn = document.getElementById('mobile-menu-btn');
       const menu = document.getElementById('mobile-menu');
       const hamburger = document.getElementById('hamburger-icon');
@@ -134,6 +145,21 @@ const currentPath = canonicalPath || Astro.url.pathname;
         hamburger?.classList.toggle('hidden');
         close?.classList.toggle('hidden');
         btn?.setAttribute('aria-expanded', open ? 'false' : 'true');
+      });
+
+      // Affiliate click tracking
+      document.addEventListener('click', (e) => {
+        const link = (e.target as HTMLElement).closest('a[data-affiliate]');
+        if (!link) return;
+        const toolId = link.getAttribute('data-affiliate');
+        const href = link.getAttribute('href') || '';
+        if (typeof gtag === 'function') {
+          gtag('event', 'affiliate_click', {
+            tool_name: toolId,
+            link_url: href,
+            page_path: window.location.pathname,
+          });
+        }
       });
     </script>
 

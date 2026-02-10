@@ -1,16 +1,20 @@
 ---
 import type { Tool } from '../data/tools';
+import { getAffiliateUrl, getAffiliateLinkRel } from '../utils/affiliate';
 
 interface Props {
   tool: Tool;
   lang: 'en' | 'es';
   variant?: 'primary' | 'outline';
   size?: 'sm' | 'md' | 'lg';
+  page?: string;
+  position?: string;
 }
 
-const { tool, lang, variant = 'primary', size = 'md' } = Astro.props;
+const { tool, lang, variant = 'primary', size = 'md', page = 'unknown', position = 'cta' } = Astro.props;
 
-const url = tool.affiliateUrl || tool.website;
+const url = getAffiliateUrl(tool, page, position);
+const rel = getAffiliateLinkRel(tool);
 const label = lang === 'en' ? `Try ${tool.name} Free` : `Prueba ${tool.name} Gratis`;
 
 const baseClasses = 'inline-flex items-center gap-2 font-semibold rounded-lg transition-all hover:scale-105';
@@ -30,8 +34,9 @@ const sizeClasses = {
 <a
   href={url}
   target="_blank"
-  rel="noopener sponsored"
+  rel={rel}
   class={`${baseClasses} ${variantClasses} ${sizeClasses}`}
+  data-affiliate={tool.id}
 >
   {label}
   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

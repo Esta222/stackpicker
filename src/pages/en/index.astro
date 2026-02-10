@@ -4,6 +4,7 @@ import { tools } from '../../data/tools';
 import { comparisons, useCases } from '../../data/comparisons';
 import { useTranslations } from '../../utils/i18n';
 import RatingStars from '../../components/RatingStars.astro';
+import { getAffiliateUrl, getAffiliateLinkRel } from '../../utils/affiliate';
 
 const t = useTranslations('en');
 
@@ -194,7 +195,7 @@ function getToolBySlug(slug: string) {
                 <td class="py-4 pl-4 text-right">
                   <div class="flex items-center gap-2 justify-end">
                     <a href={`/en/alternatives/${tool.slug}`} class="text-xs text-surface-400 hover:text-primary-600 font-medium transition-colors hidden sm:inline">Alternatives</a>
-                    <a href={tool.affiliateUrl || tool.website} target="_blank" rel="noopener sponsored" class="inline-flex items-center gap-1 text-xs font-semibold text-primary-600 hover:text-primary-700 bg-primary-50 hover:bg-primary-100 px-3 py-1.5 rounded-lg transition-colors">
+                    <a href={getAffiliateUrl(tool, 'homepage', 'tool-card')} target="_blank" rel={getAffiliateLinkRel(tool)} data-affiliate={tool.id} class="inline-flex items-center gap-1 text-xs font-semibold text-primary-600 hover:text-primary-700 bg-primary-50 hover:bg-primary-100 px-3 py-1.5 rounded-lg transition-colors">
                       Try Free
                       <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                     </a>

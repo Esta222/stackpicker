@@ -5,6 +5,7 @@ import CTAButton from '../../../components/CTAButton.astro';
 import ProsCons from '../../../components/ProsCons.astro';
 import { tools, getToolBySlug } from '../../../data/tools';
 import { comparisons } from '../../../data/comparisons';
+import { getAffiliateUrl, getAffiliateLinkRel } from '../../../utils/affiliate';
 
 export function getStaticPaths() {
   return tools.map((tool) => ({
@@ -143,7 +144,7 @@ const jsonLd = {
                 <ProsCons tool={alt} lang="en" />
 
                 <div class="flex flex-wrap items-center gap-3 mt-4 pt-4 border-t border-surface-100">
-                  <CTAButton tool={alt} lang="en" size="sm" />
+                  <CTAButton tool={alt} lang="en" size="sm" page={'alternatives-' + tool.slug} position="alternative-card" />
                   {comparison && (
                     <a
                       href={`/en/vs/${comparison.slugA}-vs-${comparison.slugB}`}
