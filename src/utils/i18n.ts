@@ -9,7 +9,7 @@ export const defaultLang: Lang = 'en';
 
 export const ui = {
   en: {
-    'site.title': 'SaaS Compare - Find Your Perfect Project Management Tool',
+    'site.title': 'StackPicker - Find Your Perfect Project Management Tool',
     'site.description': 'Compare the best project management tools side by side. Pricing, features, pros & cons for Asana, Monday.com, ClickUp, Notion, Trello, and more.',
     'nav.home': 'Home',
     'nav.compare': 'Compare',
@@ -51,7 +51,7 @@ export const ui = {
     'newsletter.placeholder': 'Enter your email',
   },
   es: {
-    'site.title': 'SaaS Compare - Encuentra Tu Herramienta de Gestion de Proyectos Ideal',
+    'site.title': 'StackPicker - Encuentra Tu Herramienta de Gestion de Proyectos Ideal',
     'site.description': 'Compara las mejores herramientas de gestion de proyectos lado a lado. Precios, caracteristicas, pros y contras de Asana, Monday.com, ClickUp, Notion, Trello y mas.',
     'nav.home': 'Inicio',
     'nav.compare': 'Comparar',
