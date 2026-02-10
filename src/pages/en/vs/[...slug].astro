@@ -1,0 +1,231 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import RatingStars from '../../../components/RatingStars.astro';
+import CTAButton from '../../../components/CTAButton.astro';
+import PricingTable from '../../../components/PricingTable.astro';
+import FeatureComparison from '../../../components/FeatureComparison.astro';
+import ProsCons from '../../../components/ProsCons.astro';
+import { tools, getToolBySlug } from '../../../data/tools';
+import { comparisons, getComparison } from '../../../data/comparisons';
+
+export function getStaticPaths() {
+  return comparisons.map((c) => ({
+    params: { slug: `${c.slugA}-vs-${c.slugB}` },
+    props: { comparison: c },
+  }));
+}
+
+const { comparison } = Astro.props;
+const toolA = getToolBySlug(comparison.slugA)!;
+const toolB = getToolBySlug(comparison.slugB)!;
+
+const title = `${toolA.name} vs ${toolB.name} (2026) - Detailed Comparison | StackPicker`;
+const description = `${toolA.name} vs ${toolB.name}: Compare pricing, features, pros & cons. See which project management tool is best for your team in 2026.`;
+
+const faqItems = [
+  {
+    q: `Is ${toolA.name} better than ${toolB.name}?`,
+    a: comparison.verdict.en,
+  },
+  {
+    q: `Which is cheaper, ${toolA.name} or ${toolB.name}?`,
+    a: `${toolA.name} starts at ${toolA.pricing.hasFree ? 'free' : `$${toolA.pricing.startingPrice}/user/month`}, while ${toolB.name} starts at ${toolB.pricing.hasFree ? 'free' : `$${toolB.pricing.startingPrice}/user/month`}.`,
+  },
+  {
+    q: `Do ${toolA.name} and ${toolB.name} offer free plans?`,
+    a: `${toolA.name} ${toolA.pricing.hasFree ? 'offers a free plan' : 'does not offer a free plan'}. ${toolB.name} ${toolB.pricing.hasFree ? 'offers a free plan' : 'does not offer a free plan'}.`,
+  },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqItems.map((faq) => ({
+    '@type': 'Question',
+    name: faq.q,
+    acceptedAnswer: { '@type': 'Answer', text: faq.a },
+  })),
+};
+
+const winnerRating = toolA.rating >= toolB.rating ? toolA : toolB;
+const winnerPrice = (() => {
+  const priceA = toolA.pricing.hasFree ? 0 : toolA.pricing.startingPrice;
+  const priceB = toolB.pricing.hasFree ? 0 : toolB.pricing.startingPrice;
+  return priceA <= priceB ? toolA : toolB;
+})();
+
+const featureCountA = Object.values(toolA.features).filter((v) => v === true).length;
+const featureCountB = Object.values(toolB.features).filter((v) => v === true).length;
+const winnerFeatures = featureCountA >= featureCountB ? toolA : toolB;
+---
+
+<Layout title={title} description={description}>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+  <!-- Hero -->
+  <section class="bg-gradient-to-br from-surface-900 via-surface-800 to-primary-900 py-16 lg:py-20">
+    <div class="max-w-5xl mx-auto px-4 text-center">
+      <div class="inline-flex items-center gap-2 bg-white/10 text-white/80 text-sm px-4 py-1.5 rounded-full mb-6">
+        <span>{comparison.monthlySearches} monthly searches</span>
+      </div>
+      <h1 class="text-3xl md:text-5xl font-extrabold text-white mb-4">
+        {toolA.name} vs {toolB.name}
+      </h1>
+      <p class="text-lg text-surface-300 max-w-2xl mx-auto mb-10">{comparison.summary.en}</p>
+
+      <!-- Quick Stats -->
+      <div class="grid grid-cols-2 gap-6 max-w-2xl mx-auto">
+        {[toolA, toolB].map((tool) => (
+          <div class="bg-white/10 backdrop-blur rounded-2xl p-6 text-left">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
+                <span class="text-white font-bold text-lg">{tool.name.charAt(0)}</span>
+              </div>
+              <div>
+                <h2 class="font-bold text-white text-lg">{tool.name}</h2>
+                <div class="flex items-center gap-1">
+                  <span class="text-yellow-400 text-sm">&#9733;</span>
+                  <span class="text-white/80 text-sm">{tool.rating}/5</span>
+                </div>
+              </div>
+            </div>
+            <div class="text-sm text-surface-300">
+              {tool.pricing.hasFree ? (
+                <span class="text-accent-400 font-medium">Free plan available</span>
+              ) : (
+                <span>Starting at <span class="text-white font-semibold">${tool.pricing.startingPrice}</span>/user/mo</span>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Verdict -->
+  <section class="py-12 bg-white border-b border-surface-200">
+    <div class="max-w-4xl mx-auto px-4">
+      <h2 class="text-2xl font-bold mb-6 text-center">Quick Verdict</h2>
+      <div class="bg-primary-50 border border-primary-200 rounded-2xl p-6">
+        <p class="text-surface-700 leading-relaxed">{comparison.verdict.en}</p>
+      </div>
+      <div class="grid grid-cols-3 gap-4 mt-6">
+        <div class="text-center p-4 rounded-xl bg-surface-50">
+          <div class="text-sm text-surface-500 mb-1">Best Rating</div>
+          <div class="font-bold text-surface-900">{winnerRating.name}</div>
+          <div class="text-sm text-yellow-500">&#9733; {winnerRating.rating}</div>
+        </div>
+        <div class="text-center p-4 rounded-xl bg-surface-50">
+          <div class="text-sm text-surface-500 mb-1">Best Value</div>
+          <div class="font-bold text-surface-900">{winnerPrice.name}</div>
+          <div class="text-sm text-accent-600">{winnerPrice.pricing.hasFree ? 'Free' : `$${winnerPrice.pricing.startingPrice}`}</div>
+        </div>
+        <div class="text-center p-4 rounded-xl bg-surface-50">
+          <div class="text-sm text-surface-500 mb-1">Most Features</div>
+          <div class="font-bold text-surface-900">{winnerFeatures.name}</div>
+          <div class="text-sm text-primary-600">{Math.max(featureCountA, featureCountB)}/15</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Feature Comparison -->
+  <section class="py-12">
+    <div class="max-w-4xl mx-auto px-4">
+      <h2 class="text-2xl font-bold mb-6">Feature Comparison</h2>
+      <div class="bg-white rounded-2xl border border-surface-200 overflow-hidden">
+        <FeatureComparison toolA={toolA} toolB={toolB} lang="en" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section class="py-12 bg-white">
+    <div class="max-w-5xl mx-auto px-4">
+      <h2 class="text-2xl font-bold mb-6 text-center">Pricing Comparison</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <PricingTable tool={toolA} lang="en" highlight={true} />
+        <PricingTable tool={toolB} lang="en" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Pros & Cons -->
+  <section class="py-12">
+    <div class="max-w-5xl mx-auto px-4">
+      <h2 class="text-2xl font-bold mb-6">{toolA.name} Pros & Cons</h2>
+      <ProsCons tool={toolA} lang="en" />
+
+      <h2 class="text-2xl font-bold mb-6 mt-12">{toolB.name} Pros & Cons</h2>
+      <ProsCons tool={toolB} lang="en" />
+    </div>
+  </section>
+
+  <!-- CTAs -->
+  <section class="py-12 bg-white">
+    <div class="max-w-3xl mx-auto px-4">
+      <h2 class="text-2xl font-bold mb-8 text-center">Try Them Out</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {[toolA, toolB].map((tool) => (
+          <div class="text-center p-8 rounded-2xl border border-surface-200 hover:border-primary-300 hover:shadow-lg transition-all">
+            <div class="w-16 h-16 bg-surface-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <span class="font-bold text-2xl text-surface-600">{tool.name.charAt(0)}</span>
+            </div>
+            <h3 class="font-bold text-xl mb-2">{tool.name}</h3>
+            <p class="text-sm text-surface-500 mb-1">{tool.bestFor.en}</p>
+            <div class="mb-4">
+              <RatingStars rating={tool.rating} size="sm" />
+            </div>
+            <CTAButton tool={tool} lang="en" />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="py-12">
+    <div class="max-w-3xl mx-auto px-4">
+      <h2 class="text-2xl font-bold mb-6">Frequently Asked Questions</h2>
+      <div class="space-y-4">
+        {faqItems.map((faq) => (
+          <details class="group bg-white rounded-xl border border-surface-200 overflow-hidden">
+            <summary class="flex items-center justify-between cursor-pointer px-6 py-4 font-semibold text-surface-800 hover:bg-surface-50">
+              {faq.q}
+              <svg class="w-5 h-5 text-surface-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </summary>
+            <div class="px-6 pb-4 text-surface-600 text-sm leading-relaxed">{faq.a}</div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Related Comparisons -->
+  <section class="py-12 bg-white">
+    <div class="max-w-5xl mx-auto px-4">
+      <h2 class="text-2xl font-bold mb-6 text-center">Related Comparisons</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {comparisons
+          .filter((c) => c !== comparison && (c.slugA === comparison.slugA || c.slugB === comparison.slugA || c.slugA === comparison.slugB || c.slugB === comparison.slugB))
+          .slice(0, 3)
+          .map((c) => {
+            const a = getToolBySlug(c.slugA)!;
+            const b = getToolBySlug(c.slugB)!;
+            return (
+              <a href={`/en/vs/${c.slugA}-vs-${c.slugB}`} class="group bg-surface-50 rounded-xl p-5 hover:bg-primary-50 hover:border-primary-200 border border-surface-200 transition-all">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="font-bold text-surface-700 group-hover:text-primary-700">{a.name}</span>
+                  <span class="text-surface-400 text-sm">vs</span>
+                  <span class="font-bold text-surface-700 group-hover:text-primary-700">{b.name}</span>
+                </div>
+                <p class="text-xs text-surface-500">{c.monthlySearches} monthly searches</p>
+              </a>
+            );
+          })}
+      </div>
+    </div>
+  </section>
+</Layout>

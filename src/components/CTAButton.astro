@@ -1,0 +1,40 @@
+---
+import type { Tool } from '../data/tools';
+
+interface Props {
+  tool: Tool;
+  lang: 'en' | 'es';
+  variant?: 'primary' | 'outline';
+  size?: 'sm' | 'md' | 'lg';
+}
+
+const { tool, lang, variant = 'primary', size = 'md' } = Astro.props;
+
+const url = tool.affiliateUrl || tool.website;
+const label = lang === 'en' ? `Try ${tool.name} Free` : `Prueba ${tool.name} Gratis`;
+
+const baseClasses = 'inline-flex items-center gap-2 font-semibold rounded-lg transition-all hover:scale-105';
+
+const variantClasses = {
+  primary: 'bg-primary-600 hover:bg-primary-700 text-white',
+  outline: 'border-2 border-primary-600 text-primary-600 hover:bg-primary-50',
+}[variant];
+
+const sizeClasses = {
+  sm: 'px-4 py-2 text-sm',
+  md: 'px-6 py-3 text-base',
+  lg: 'px-8 py-4 text-lg',
+}[size];
+---
+
+<a
+  href={url}
+  target="_blank"
+  rel="noopener sponsored"
+  class={`${baseClasses} ${variantClasses} ${sizeClasses}`}
+>
+  {label}
+  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+  </svg>
+</a>

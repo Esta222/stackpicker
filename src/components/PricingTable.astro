@@ -1,0 +1,51 @@
+---
+import type { Tool } from '../data/tools';
+
+interface Props {
+  tool: Tool;
+  lang: 'en' | 'es';
+  highlight?: boolean;
+}
+
+const { tool, lang, highlight = false } = Astro.props;
+
+const labels = {
+  en: { free: 'Free', perUser: '/user/mo', custom: 'Contact Sales', features: 'Includes:' },
+  es: { free: 'Gratis', perUser: '/usuario/mes', custom: 'Contactar Ventas', features: 'Incluye:' },
+};
+const l = labels[lang];
+---
+
+<div class={`rounded-2xl border ${highlight ? 'border-primary-300 ring-2 ring-primary-100' : 'border-surface-200'} overflow-hidden`}>
+  <div class={`px-5 py-4 ${highlight ? 'bg-primary-50' : 'bg-surface-50'}`}>
+    <h3 class="font-bold text-lg">{tool.name}</h3>
+    <p class="text-sm text-surface-500">{tool.tagline}</p>
+  </div>
+  <div class="divide-y divide-surface-100">
+    {tool.pricing.tiers.map((tier) => (
+      <div class="px-5 py-4">
+        <div class="flex items-baseline justify-between mb-2">
+          <span class="font-semibold text-surface-800">{tier.name}</span>
+          <span class="font-bold text-lg">
+            {tier.price === 0 ? l.free : tier.price === 'custom' ? l.custom : (
+              <span>
+                <span class="text-2xl">${tier.price}</span>
+                {tier.perUser && <span class="text-sm text-surface-400 font-normal">{l.perUser}</span>}
+              </span>
+            )}
+          </span>
+        </div>
+        <ul class="space-y-1">
+          {tier.features.map((f) => (
+            <li class="flex items-center gap-2 text-sm text-surface-600">
+              <svg class="w-4 h-4 text-accent-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+              </svg>
+              {f}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</div>

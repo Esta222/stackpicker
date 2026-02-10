@@ -1,0 +1,99 @@
+---
+import type { Tool } from '../data/tools';
+
+interface Props {
+  toolA: Tool;
+  toolB: Tool;
+  lang: 'en' | 'es';
+}
+
+const { toolA, toolB, lang } = Astro.props;
+
+const featureLabels: Record<string, { en: string; es: string }> = {
+  taskManagement: { en: 'Task Management', es: 'Gestion de Tareas' },
+  timeline: { en: 'Timeline / Gantt', es: 'Linea de Tiempo / Gantt' },
+  kanban: { en: 'Kanban Boards', es: 'Tableros Kanban' },
+  calendar: { en: 'Calendar View', es: 'Vista de Calendario' },
+  docs: { en: 'Built-in Docs', es: 'Documentos Integrados' },
+  whiteboard: { en: 'Whiteboard', es: 'Pizarra' },
+  timeTracking: { en: 'Time Tracking', es: 'Seguimiento de Tiempo' },
+  reporting: { en: 'Reporting', es: 'Reportes' },
+  automation: { en: 'Automation', es: 'Automatizacion' },
+  integrations: { en: 'Integrations', es: 'Integraciones' },
+  api: { en: 'API Access', es: 'Acceso API' },
+  mobile: { en: 'Mobile App', es: 'App Movil' },
+  collaboration: { en: 'Real-time Collaboration', es: 'Colaboracion en Tiempo Real' },
+  customFields: { en: 'Custom Fields', es: 'Campos Personalizados' },
+  goals: { en: 'Goals / OKRs', es: 'Objetivos / OKRs' },
+  sprints: { en: 'Sprint Management', es: 'Gestion de Sprints' },
+};
+
+type FeatureKey = keyof typeof featureLabels;
+const featureKeys = Object.keys(featureLabels) as FeatureKey[];
+
+function renderValue(value: boolean | number) {
+  if (typeof value === 'boolean') {
+    return value ? 'yes' : 'no';
+  }
+  return `${value}+`;
+}
+
+function getWinner(key: FeatureKey): 'a' | 'b' | 'tie' {
+  const a = toolA.features[key as keyof typeof toolA.features];
+  const b = toolB.features[key as keyof typeof toolB.features];
+  if (a === b) return 'tie';
+  if (typeof a === 'boolean' && typeof b === 'boolean') {
+    if (a && !b) return 'a';
+    if (!a && b) return 'b';
+    return 'tie';
+  }
+  if (typeof a === 'number' && typeof b === 'number') {
+    return a > b ? 'a' : 'b';
+  }
+  return 'tie';
+}
+---
+
+<div class="overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="border-b-2 border-surface-200">
+        <th class="text-left py-3 px-4 font-semibold text-surface-600 w-1/3">
+          {lang === 'en' ? 'Feature' : 'Funcion'}
+        </th>
+        <th class="text-center py-3 px-4 font-semibold text-surface-800 w-1/3">{toolA.name}</th>
+        <th class="text-center py-3 px-4 font-semibold text-surface-800 w-1/3">{toolB.name}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {featureKeys.map((key) => {
+        const valA = toolA.features[key as keyof typeof toolA.features];
+        const valB = toolB.features[key as keyof typeof toolB.features];
+        const winner = getWinner(key);
+        return (
+          <tr class="border-b border-surface-100">
+            <td class="py-3 px-4 font-medium text-surface-700">{featureLabels[key][lang]}</td>
+            <td class={`text-center py-3 px-4 ${winner === 'a' ? 'bg-accent-50' : ''}`}>
+              {renderValue(valA) === 'yes' ? (
+                <span class="text-accent-600 font-bold text-lg">&#10003;</span>
+              ) : renderValue(valA) === 'no' ? (
+                <span class="text-surface-300 text-lg">&mdash;</span>
+              ) : (
+                <span class={`font-semibold ${winner === 'a' ? 'text-accent-600' : 'text-surface-600'}`}>{renderValue(valA)}</span>
+              )}
+            </td>
+            <td class={`text-center py-3 px-4 ${winner === 'b' ? 'bg-accent-50' : ''}`}>
+              {renderValue(valB) === 'yes' ? (
+                <span class="text-accent-600 font-bold text-lg">&#10003;</span>
+              ) : renderValue(valB) === 'no' ? (
+                <span class="text-surface-300 text-lg">&mdash;</span>
+              ) : (
+                <span class={`font-semibold ${winner === 'b' ? 'text-accent-600' : 'text-surface-600'}`}>{renderValue(valB)}</span>
+              )}
+            </td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+</div>

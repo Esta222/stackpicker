@@ -1,0 +1,111 @@
+{
+  "niche": "project_management_tools",
+  "site": {
+    "name": "StackPicker",
+    "url": "https://stackpicker.com",
+    "languages": ["en", "es"]
+  },
+  "products": [
+    {
+      "name": "Monday.com",
+      "slug": "monday",
+      "affiliate_url": "",
+      "affiliate_network": "partnerstack",
+      "pricing_page": "https://monday.com/pricing",
+      "commission": "Up to 100% first year (tiered)",
+      "revenue_priority": "highest"
+    },
+    {
+      "name": "Notion",
+      "slug": "notion",
+      "affiliate_url": "",
+      "affiliate_network": "partnerstack",
+      "pricing_page": "https://www.notion.so/pricing",
+      "commission": "50% first year",
+      "revenue_priority": "high"
+    },
+    {
+      "name": "ClickUp",
+      "slug": "clickup",
+      "affiliate_url": "",
+      "affiliate_network": "partnerstack",
+      "pricing_page": "https://clickup.com/pricing",
+      "commission": "$25/signup + 20% first year",
+      "revenue_priority": "high"
+    },
+    {
+      "name": "Wrike",
+      "slug": "wrike",
+      "affiliate_url": "",
+      "affiliate_network": "partnerstack",
+      "pricing_page": "https://www.wrike.com/price/",
+      "commission": "$100-$300 per sale",
+      "revenue_priority": "good"
+    },
+    {
+      "name": "Asana",
+      "slug": "asana",
+      "affiliate_url": "",
+      "affiliate_network": "impact",
+      "pricing_page": "https://asana.com/pricing",
+      "commission": "10-20% first annual sale",
+      "revenue_priority": "medium"
+    },
+    {
+      "name": "Jira",
+      "slug": "jira",
+      "affiliate_url": "",
+      "affiliate_network": "flexoffers",
+      "pricing_page": "https://www.atlassian.com/software/jira/pricing",
+      "commission": "$5-$30 per signup",
+      "revenue_priority": "low"
+    },
+    {
+      "name": "Trello",
+      "slug": "trello",
+      "affiliate_url": null,
+      "affiliate_network": "none",
+      "pricing_page": "https://trello.com/pricing",
+      "commission": "No affiliate program",
+      "revenue_priority": "none"
+    },
+    {
+      "name": "Basecamp",
+      "slug": "basecamp",
+      "affiliate_url": null,
+      "affiliate_network": "none",
+      "pricing_page": "https://basecamp.com/pricing",
+      "commission": "No affiliate program",
+      "revenue_priority": "none"
+    },
+    {
+      "name": "Smartsheet",
+      "slug": "smartsheet",
+      "affiliate_url": null,
+      "affiliate_network": "none",
+      "pricing_page": "https://www.smartsheet.com/pricing",
+      "commission": "No affiliate program",
+      "revenue_priority": "none"
+    },
+    {
+      "name": "Linear",
+      "slug": "linear",
+      "affiliate_url": null,
+      "affiliate_network": "none",
+      "pricing_page": "https://linear.app/pricing",
+      "commission": "No affiliate program",
+      "revenue_priority": "none"
+    }
+  ],
+  "content": {
+    "article_types": ["vs_comparison", "best_for", "alternatives", "reviews"],
+    "articles_per_week": 3,
+    "target_keywords_kd_max": 25
+  },
+  "automation": {
+    "data_refresh": "weekly",
+    "article_generation": "3x/week",
+    "newsletter": "weekly (friday)",
+    "competitor_monitoring": "weekly"
+  }
+}

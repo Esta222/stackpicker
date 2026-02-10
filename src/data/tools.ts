@@ -75,9 +75,9 @@ export const tools: Tool[] = [
     },
     logo: '/images/logos/asana.svg',
     website: 'https://asana.com',
-    affiliateUrl: '', // to be filled
+    affiliateUrl: '', // Apply via Impact dashboard
     affiliateNetwork: 'impact',
-    commission: '45% first year',
+    commission: '10-20% first annual sale',
     pricing: {
       hasFree: true,
       startingPrice: 10.99,
@@ -136,9 +136,9 @@ export const tools: Tool[] = [
     },
     logo: '/images/logos/monday.svg',
     website: 'https://monday.com',
-    affiliateUrl: '',
+    affiliateUrl: '', // https://monday.com/affiliate-program
     affiliateNetwork: 'partnerstack',
-    commission: '25% recurring',
+    commission: 'Up to 100% first year (tiered)',
     pricing: {
       hasFree: true,
       startingPrice: 9,
@@ -198,9 +198,9 @@ export const tools: Tool[] = [
     },
     logo: '/images/logos/clickup.svg',
     website: 'https://clickup.com',
-    affiliateUrl: '',
+    affiliateUrl: '', // https://clickup.com/partners/affiliates
     affiliateNetwork: 'partnerstack',
-    commission: '20% recurring',
+    commission: '$25/signup + 20% first year',
     pricing: {
       hasFree: true,
       startingPrice: 7,
@@ -259,8 +259,8 @@ export const tools: Tool[] = [
     },
     logo: '/images/logos/notion.svg',
     website: 'https://notion.so',
-    affiliateUrl: '',
-    affiliateNetwork: 'direct',
+    affiliateUrl: '', // https://www.notion.com/affiliates
+    affiliateNetwork: 'partnerstack',
     commission: '50% first year',
     pricing: {
       hasFree: true,
@@ -321,8 +321,8 @@ export const tools: Tool[] = [
     logo: '/images/logos/trello.svg',
     website: 'https://trello.com',
     affiliateUrl: '',
-    affiliateNetwork: 'atlassian',
-    commission: '25% recurring',
+    affiliateNetwork: 'none',
+    commission: 'No affiliate program',
     pricing: {
       hasFree: true,
       startingPrice: 5,
@@ -381,9 +381,9 @@ export const tools: Tool[] = [
     },
     logo: '/images/logos/jira.svg',
     website: 'https://atlassian.com/software/jira',
-    affiliateUrl: '',
-    affiliateNetwork: 'atlassian',
-    commission: '25% recurring',
+    affiliateUrl: '', // https://www.flexoffers.com/affiliate-programs/atlassian-affiliate-program/
+    affiliateNetwork: 'flexoffers',
+    commission: '$5-$30 per signup',
     pricing: {
       hasFree: true,
       startingPrice: 7.75,
@@ -443,8 +443,8 @@ export const tools: Tool[] = [
     logo: '/images/logos/basecamp.svg',
     website: 'https://basecamp.com',
     affiliateUrl: '',
-    affiliateNetwork: 'direct',
-    commission: '$75 one-time',
+    affiliateNetwork: 'none',
+    commission: 'No affiliate program',
     pricing: {
       hasFree: false,
       startingPrice: 15,
@@ -501,9 +501,9 @@ export const tools: Tool[] = [
     },
     logo: '/images/logos/wrike.svg',
     website: 'https://wrike.com',
-    affiliateUrl: '',
-    affiliateNetwork: 'impact',
-    commission: '15% recurring',
+    affiliateUrl: '', // https://www.wrike.com/affiliates/
+    affiliateNetwork: 'partnerstack',
+    commission: '$100-$300 per sale',
     pricing: {
       hasFree: true,
       startingPrice: 9.8,
@@ -563,8 +563,8 @@ export const tools: Tool[] = [
     logo: '/images/logos/smartsheet.svg',
     website: 'https://smartsheet.com',
     affiliateUrl: '',
-    affiliateNetwork: 'impact',
-    commission: '20% recurring',
+    affiliateNetwork: 'none',
+    commission: 'No affiliate program',
     pricing: {
       hasFree: true,
       startingPrice: 9,
