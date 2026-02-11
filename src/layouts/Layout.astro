@@ -55,6 +55,9 @@ const currentPath = canonicalPath || Astro.url.pathname;
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
+    <!-- Preconnect to analytics domain -->
+    <link rel="preconnect" href="https://www.googletagmanager.com" />
+
     <!-- Google Analytics 4 -->
     <!-- Replace G-XXXXXXXXXX with your GA4 Measurement ID -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
@@ -82,8 +85,8 @@ const currentPath = canonicalPath || Astro.url.pathname;
           <div class="hidden md:flex items-center gap-8">
             <a href={`/${lang}`} class="text-surface-600 hover:text-surface-900 text-sm font-medium transition-colors">{t('nav.home')}</a>
             <a href={`/${lang}/vs`} class="text-surface-600 hover:text-surface-900 text-sm font-medium transition-colors">{t('nav.compare')}</a>
-            <a href={`/${lang}/alternatives`} class="text-surface-600 hover:text-surface-900 text-sm font-medium transition-colors">{t('nav.alternatives')}</a>
-            <a href={`/${lang}/best`} class="text-surface-600 hover:text-surface-900 text-sm font-medium transition-colors">{t('nav.best')}</a>
+            <a href={`/${lang}/${lang === 'en' ? 'alternatives' : 'alternativas'}`} class="text-surface-600 hover:text-surface-900 text-sm font-medium transition-colors">{t('nav.alternatives')}</a>
+            <a href={`/${lang}/${lang === 'en' ? 'best' : 'mejor'}`} class="text-surface-600 hover:text-surface-900 text-sm font-medium transition-colors">{t('nav.best')}</a>
           </div>
 
           <!-- Right side -->

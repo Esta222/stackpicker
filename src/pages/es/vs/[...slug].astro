@@ -93,7 +93,7 @@ const relatedComparisons = comparisons
       <div class="grid grid-cols-2 gap-4 mt-8">
         {[toolA, toolB].map((tool) => (
           <div class="flex items-center gap-3 bg-surface-50 rounded-xl p-4">
-            <img src={tool.logo} alt={tool.name} class="w-10 h-10 rounded-lg object-contain bg-white p-1 shrink-0" />
+            <img src={tool.logo} alt={tool.name} class="w-10 h-10 rounded-lg object-contain bg-white p-1 shrink-0" width="40" height="40" />
             <div class="min-w-0">
               <div class="font-bold text-surface-800 truncate">{tool.name}</div>
               <div class="flex items-center gap-2 text-xs text-surface-500">
@@ -183,7 +183,7 @@ const relatedComparisons = comparisons
         {[toolA, toolB].map((tool) => (
           <div>
             <div class="flex items-center gap-3 mb-4">
-              <img src={tool.logo} alt={tool.name} class="w-6 h-6 rounded object-contain" />
+              <img src={tool.logo} alt={tool.name} class="w-6 h-6 rounded object-contain" width="24" height="24" loading="lazy" />
               <h2 class="text-lg font-bold text-surface-800">{tool.name} — Pros y Contras</h2>
             </div>
             <ProsCons tool={tool} lang="es" />
@@ -201,7 +201,7 @@ const relatedComparisons = comparisons
         {[toolA, toolB].map((tool) => (
           <div class="bg-white rounded-xl border border-surface-200 p-5">
             <div class="flex items-center gap-3 mb-3">
-              <img src={tool.logo} alt={tool.name} class="w-10 h-10 rounded-lg object-contain bg-surface-50 p-1" />
+              <img src={tool.logo} alt={tool.name} class="w-10 h-10 rounded-lg object-contain bg-surface-50 p-1" width="40" height="40" loading="lazy" />
               <div>
                 <h3 class="font-bold text-surface-800">{tool.name}</h3>
                 <div class="text-xs text-surface-400">{tool.bestFor.es}</div>
@@ -253,9 +253,9 @@ const relatedComparisons = comparisons
             return (
               <a href={`/es/vs/${c.slugA}-vs-${c.slugB}`} class="group flex items-center gap-3 bg-white rounded-lg border border-surface-200 p-3.5 hover:border-primary-300 hover:shadow-sm transition-all">
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <img src={a.logo} alt={a.name} class="w-6 h-6 rounded object-contain bg-surface-50 p-0.5" />
+                  <img src={a.logo} alt={a.name} class="w-6 h-6 rounded object-contain bg-surface-50 p-0.5" width="24" height="24" loading="lazy" />
                   <span class="text-[10px] font-bold text-surface-300">VS</span>
-                  <img src={b.logo} alt={b.name} class="w-6 h-6 rounded object-contain bg-surface-50 p-0.5" />
+                  <img src={b.logo} alt={b.name} class="w-6 h-6 rounded object-contain bg-surface-50 p-0.5" width="24" height="24" loading="lazy" />
                 </div>
                 <div class="min-w-0 flex-1">
                   <span class="text-sm font-semibold text-surface-700 group-hover:text-primary-600 transition-colors">{a.name} vs {b.name}</span>

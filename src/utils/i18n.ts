@@ -124,8 +124,26 @@ export function useTranslations(lang: Lang) {
   };
 }
 
+// Path segment translations between EN and ES
+const pathSegments: Record<string, string> = {
+  'alternatives': 'alternativas',
+  'alternativas': 'alternatives',
+  'best': 'mejor',
+  'mejor': 'best',
+};
+
 export function getLocalizedPath(path: string, lang: Lang): string {
-  return `/${lang}${path}`;
+  // Translate path segments to the target language
+  const segments = path.split('/').map((segment) => {
+    if (lang === 'es' && segment in pathSegments && ['alternatives', 'best'].includes(segment)) {
+      return pathSegments[segment];
+    }
+    if (lang === 'en' && segment in pathSegments && ['alternativas', 'mejor'].includes(segment)) {
+      return pathSegments[segment];
+    }
+    return segment;
+  });
+  return `/${lang}${segments.join('/')}`;
 }
 
 export function getAlternateLanguage(lang: Lang): Lang {
